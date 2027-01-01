@@ -62,13 +62,17 @@
     document.documentElement.setAttribute('data-accent', DEFAULT_ACCENT);
     store(ACCENT_KEY, DEFAULT_ACCENT);
 
+    // Skip injecting duplicate style tag when light theme CSS is already active
+    var hasInlined = document.getElementById('ht-inlined-css');
+    if (hasInlined) return DEFAULT_ACCENT;
+
     var id = 'ht-accent-vars';
     var el = document.getElementById(id);
     if (!el) {
       el = document.createElement('style');
       el.id = id;
       var head = document.head || document.getElementsByTagName('head')[0];
-      head.insertBefore(el, head.firstChild);
+      head.appendChild(el);
     }
     var vars = [
       'color-scheme:light',
@@ -79,7 +83,7 @@
       '--bg-hover:#F1F5F9',
       '--text-primary:#0F172A',
       '--text-secondary:#334155',
-      '--text-muted:#64748B',
+      '--text-muted:#475569',
       '--border-color:#E2E8F0',
       '--border-glass:#E2E8F0',
       '--accent:' + ac.primary,

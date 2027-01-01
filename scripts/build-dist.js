@@ -224,6 +224,21 @@ function main() {
   // 5. Pre-render all pSEO sub-pages as real static HTML files
   const pseoCount = prerenderPseoToDist();
 
+  // 5b. Inline critical CSS into dist/index.html (zero render-blocking CSS, zero CLS)
+  const distIndexPath = path.join(DIST, 'index.html');
+  const styleMinPath = path.join(ROOT, 'css', 'style.min.css');
+  const mobileMinPath = path.join(ROOT, 'assets', 'css', 'mobile.min.css');
+  if (fs.existsSync(distIndexPath) && fs.existsSync(styleMinPath) && fs.existsSync(mobileMinPath)) {
+    let idxHtml = fs.readFileSync(distIndexPath, 'utf8');
+    const styleMin = fs.readFileSync(styleMinPath, 'utf8');
+    const mobileMin = fs.readFileSync(mobileMinPath, 'utf8');
+    const inlinedStyle = `<style id="ht-inlined-css">${styleMin}\n${mobileMin}</style>`;
+    idxHtml = idxHtml
+      .replace(/<link\s+rel=["']stylesheet["']\s+href=["']css\/style\.min\.css["']\s*\/?>/i, inlinedStyle)
+      .replace(/<link\s+rel=["']stylesheet["']\s+href=["']assets\/css\/mobile\.min\.css["']\s*\/?>\s*/i, '');
+    fs.writeFileSync(distIndexPath, idxHtml, 'utf8');
+  }
+
   // 6. Sanity check critical output files
   for (const reqFile of ['index.html', 'sitemap.xml', 'robots.txt', 'ads.txt', 'llms.txt', 'llms-full.txt', 'tools/zakat-calculator.html']) {
     if (!fs.existsSync(path.join(DIST, reqFile))) {

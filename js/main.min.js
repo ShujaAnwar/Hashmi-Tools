@@ -237,16 +237,17 @@ function initSearch() {
   if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
     try {
       navigator.modelContext.registerTool({
-        name: 'searchTools',
-        description: 'Search 55+ free online tools on HashmiTools by keyword (e.g., zakat, emi, pdf, qr, tax, prayer times).',
-        inputSchema: {
-          type: 'object',
-          properties: { query: { type: 'string', description: 'Keyword to search for' } },
-          required: ['query']
-        },
-        execute: async ({ query }) => {
-          const matches = intelligentSearch(String(query || '').toLowerCase().trim(), 8);
-          return { results: matches.map(m => ({ name: m.name, category: m.cat, url: 'https://www.hashmitools.com/' + m.url })) };
+        name: 'list_tool_categories',
+        description: 'List all available tool categories and counts on HashmiTools.com.',
+        inputSchema: { type: 'object', properties: {} },
+        execute: async () => {
+          const cats = [...new Set(toolsData.map(t => t.cat))];
+          return {
+            categories: cats.map(c => ({
+              name: c,
+              count: toolsData.filter(t => t.cat === c).length
+            }))
+          };
         }
       });
     } catch (e) {}

@@ -163,7 +163,7 @@ const toolsData = [
   { name: 'Medical Student Toolkit', url: 'tools/medical-toolkit.html', cat: 'Health', icon: '🩺', tags: ['medical','student','toolkit','drug dosage calculator','iv drip rate','bmi','bsa','gcs','apgar','clinical score','flashcards','mcq','quiz','lab values','nursing','pharmacy','mbbs','medical reference'] },
 
   // ── Pakistan Tools ──────────────────────────────────────────────
-  { name: 'Pakistan Tax Calculator', url: 'tools/pakistan-tax.html', cat: 'Pakistan', icon: '🇵🇰', tags: ['tax','pakistan','fbr','income','salary','withholding','pkr','2025'] },
+  { name: 'Pakistan Tax Calculator', url: 'tools/pakistan-tax.html', cat: 'Pakistan', icon: '🇵🇰', tags: ['tax','pakistan','fbr','income','salary','withholding','pkr','2027'] },
 
   // ── Productivity ──────────────────────────────────────────────
   { name: 'Typing Speed Test', url: 'tools/typing-test.html', cat: 'Productivity', icon: '⌨️', tags: ['typing','speed','wpm','test','keyboard','practice','accuracy'] },
@@ -179,8 +179,8 @@ function initSearch() {
   if (!navSearchBtn || !searchOverlay) return;
 
   navSearchBtn.addEventListener('click', () => {
+    searchOverlay.hidden = false;
     searchOverlay.classList.add('active');
-    searchOverlay.setAttribute('aria-hidden', 'false');
     setTimeout(() => searchInput && searchInput.focus(), 100);
   });
 
@@ -188,9 +188,12 @@ function initSearch() {
   searchOverlay.addEventListener('click', (e) => { if (e.target === searchOverlay) closeSearch(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
 
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       const raw = e.target.value;
+      const safeRaw = escapeHtml(raw);
       const q = raw.toLowerCase().trim();
       if (!searchResults) return;
       if (!q) {
@@ -204,7 +207,7 @@ function initSearch() {
         searchResults.innerHTML = `
           <div style="padding:24px;text-align:center;">
             <div style="font-size:2rem;margin-bottom:8px;">🔍</div>
-            <div style="font-weight:600;margin-bottom:4px;">No tools found for "<strong>${raw}</strong>"</div>
+            <div style="font-weight:600;margin-bottom:4px;">No tools found for "<strong>${safeRaw}</strong>"</div>
             <div style="font-size:0.8rem;color:var(--text-muted);">Try: "zakat", "pdf", "qr code", "youtube", "seo", "password"…</div>
           </div>`;
         return;
@@ -212,14 +215,14 @@ function initSearch() {
 
       searchResults.innerHTML = results.map(r => `
         <a href="${r.url}" class="search-result-item" style="display:flex;align-items:center;gap:12px;padding:12px 16px;text-decoration:none;color:var(--text-primary);border-bottom:1px solid var(--border-color);transition:background 0.15s;">
-          <span style="font-size:1.4rem;width:36px;text-align:center;flex-shrink:0;">${r.icon}</span>
+          <span style="font-size:1.4rem;width:36px;text-align:center;flex-shrink:0;" aria-hidden="true">${r.icon}</span>
           <div style="flex:1;min-width:0;">
             <div style="font-size:0.92rem;font-weight:600;">${highlightMatch(r.name, q)}</div>
             <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${r.cat} Tools</div>
           </div>
-          <i class="fas fa-arrow-right" style="color:var(--text-muted);font-size:0.7rem;flex-shrink:0;"></i>
+          <i class="fas fa-arrow-right" aria-hidden="true" style="color:var(--text-muted);font-size:0.7rem;flex-shrink:0;"></i>
         </a>
-      `).join('') + `<div style="padding:8px 16px;font-size:0.72rem;color:var(--text-muted);text-align:center;">${results.length} result${results.length!==1?'s':''} for "<em>${raw}</em>"</div>`;
+      `).join('') + `<div style="padding:8px 16px;font-size:0.72rem;color:var(--text-muted);text-align:center;">${results.length} result${results.length!==1?'s':''} for "<em>${safeRaw}</em>"</div>`;
     });
 
     // Show categories on focus with empty input
@@ -228,6 +231,25 @@ function initSearch() {
         searchResults.innerHTML = renderSearchCategories();
       }
     });
+  }
+
+  // Register lightweight WebMCP tool for Agentic Browsing if supported
+  if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+    try {
+      navigator.modelContext.registerTool({
+        name: 'searchTools',
+        description: 'Search 55+ free online tools on HashmiTools by keyword (e.g., zakat, emi, pdf, qr, tax, prayer times).',
+        inputSchema: {
+          type: 'object',
+          properties: { query: { type: 'string', description: 'Keyword to search for' } },
+          required: ['query']
+        },
+        execute: async ({ query }) => {
+          const matches = intelligentSearch(String(query || '').toLowerCase().trim(), 8);
+          return { results: matches.map(m => ({ name: m.name, category: m.cat, url: 'https://www.hashmitools.com/' + m.url })) };
+        }
+      });
+    } catch (e) {}
   }
 }
 
@@ -265,7 +287,7 @@ function intelligentSearch(q, limit = 8) {
 function highlightMatch(text, q) {
   if (!q) return text;
   const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
-  return text.replace(regex, '<mark style="background:var(--accent,#4f46e5);color:#fff;border-radius:3px;padding:0 2px;">$1</mark>');
+  return text.replace(regex, '<mark style="background:var(--accent,#2563EB);color:#fff;border-radius:3px;padding:0 2px;">$1</mark>');
 }
 
 function renderSearchCategories() {
@@ -276,8 +298,8 @@ function renderSearchCategories() {
       const tools = toolsData.filter(t => t.cat === c);
       return `<div style="padding:4px 0;">
         <div style="padding:6px 16px;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">${catIcons[c]||'🔧'} ${c} <span style="color:var(--text-muted);font-weight:400;">(${tools.length})</span></div>
-        ${tools.slice(0,3).map(t=>`<a href="${t.url}" class="search-result-item" style="display:flex;align-items:center;gap:10px;padding:8px 24px;text-decoration:none;color:var(--text-primary);transition:background 0.15s;font-size:0.85rem;"><span>${t.icon}</span> ${t.name}</a>`).join('')}
-        ${tools.length > 3 ? `<div style="padding:4px 24px;font-size:0.75rem;color:var(--accent,#4f46e5);cursor:pointer;" onclick="document.getElementById('searchInput').value='${c.toLowerCase()}';document.getElementById('searchInput').dispatchEvent(new Event('input'))">+${tools.length-3} more ${c} tools →</div>` : ''}
+        ${tools.slice(0,3).map(t=>`<a href="${t.url}" class="search-result-item" style="display:flex;align-items:center;gap:10px;padding:8px 24px;text-decoration:none;color:var(--text-primary);transition:background 0.15s;font-size:0.85rem;"><span aria-hidden="true">${t.icon}</span> ${t.name}</a>`).join('')}
+        ${tools.length > 3 ? `<div style="padding:4px 24px;font-size:0.75rem;color:var(--accent,#2563EB);cursor:pointer;" onclick="document.getElementById('searchInput').value='${c.toLowerCase()}';document.getElementById('searchInput').dispatchEvent(new Event('input'))">+${tools.length-3} more ${c} tools →</div>` : ''}
       </div>`;
     }).join('<hr style="margin:0;border:none;border-top:1px solid var(--border-color);">')
     + `<div style="padding:10px 16px;font-size:0.72rem;color:var(--text-muted);text-align:center;">⌨️ Type to search all ${toolsData.length} tools • Press <kbd style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:4px;padding:1px 4px;font-size:0.68rem;">Esc</kbd> to close</div>`;
@@ -289,7 +311,7 @@ function closeSearch() {
   const results = document.getElementById('searchResults');
   if (overlay) {
     overlay.classList.remove('active');
-    overlay.setAttribute('aria-hidden', 'true');
+    overlay.hidden = true;
   }
   if (input) input.value = '';
   if (results) results.innerHTML = '';
@@ -303,7 +325,10 @@ function initHeroSearch() {
   if (!input) return;
 
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') performHeroSearch();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performHeroSearch();
+    }
   });
 }
 
@@ -317,21 +342,12 @@ function performHeroSearch() {
   if (results.length === 1) {
     // Exact single match — go directly
     window.location.href = results[0].url;
-  } else if (results.length > 1) {
-    // Multiple matches — open search overlay showing results
-    const overlay = document.getElementById('searchOverlay');
-    const searchInput = document.getElementById('searchInput');
-    if (overlay && searchInput) {
-      overlay.classList.add('active');
-      searchInput.value = input.value;
-      searchInput.dispatchEvent(new Event('input'));
-      setTimeout(() => searchInput.focus(), 100);
-    }
   } else {
-    // No match — open overlay so user sees the category browser
+    // Multiple or zero matches — open search overlay showing results or category browser
     const overlay = document.getElementById('searchOverlay');
     const searchInput = document.getElementById('searchInput');
     if (overlay && searchInput) {
+      overlay.hidden = false;
       overlay.classList.add('active');
       searchInput.value = input.value;
       searchInput.dispatchEvent(new Event('input'));

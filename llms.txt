@@ -23,7 +23,7 @@
 
 - [Finance Tools Hub](https://www.hashmitools.com/tools/finance.html): All loan, investment, currency, and tax calculators.
 - [Pakistan Tools Hub](https://www.hashmitools.com/tools/pakistan.html): Tools tailored for Pakistani users (tax, currency, prayer times, Zakat, inheritance).
-- [Pakistan Income Tax Calculator](https://www.hashmitools.com/tools/pakistan-tax.html): Estimate salaried and non-salaried income tax using FY 2024–25 FBR reference slabs.
+- [Pakistan Income Tax Calculator](https://www.hashmitools.com/tools/pakistan-tax.html): Estimate salaried and non-salaried income tax using FY 2026–27 FBR reference slabs.
 - [EMI Calculator](https://www.hashmitools.com/tools/emi-calculator.html): Calculate monthly loan installments with principal/interest breakdown and amortization schedule.
 - [Mortgage Calculator](https://www.hashmitools.com/tools/mortgage-calculator.html): Estimate home loan payments, total interest, and payoff schedule.
 - [SIP Calculator](https://www.hashmitools.com/tools/sip-calculator.html): Project mutual fund returns for Systematic Investment Plans.

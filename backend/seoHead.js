@@ -8,6 +8,9 @@
 const SITE_URL = 'https://www.hashmitools.com';
 const SITE_NAME = 'HashmiTools';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const CURRENT_YEAR = new Date().getFullYear();
+const FISCAL_YEAR = `${CURRENT_YEAR - 1}-${String(CURRENT_YEAR).slice(-2)}`;
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
 function escHtml(str) {
   return String(str || '')
@@ -98,4 +101,4 @@ function buildToolSchemaGraph({
   return graph;
 }
 
-module.exports = { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, escHtml, buildMetaTags, buildToolSchemaGraph };
+module.exports = { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, CURRENT_YEAR, FISCAL_YEAR, TODAY_ISO, escHtml, buildMetaTags, buildToolSchemaGraph };

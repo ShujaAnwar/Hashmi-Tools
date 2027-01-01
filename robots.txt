@@ -1,5 +1,5 @@
 # HashmiTools.com — robots.txt
-# Last updated: 2026-12-31
+# Last updated: 2027-01-01
 
 # ── Default: allow all crawlers ────────────────────────────────────────────
 User-agent: *

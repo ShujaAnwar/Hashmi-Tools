@@ -10,68 +10,92 @@
    CSS VARIABLES — LIGHT MODE (DEFAULT)
    ============================================================ */
 :root {
+  color-scheme: light;
+
   /* Backgrounds */
-  --bg-primary: #ffffff;
-  --bg-secondary: #f8f9fa;
-  --bg-card: #ffffff;
-  --bg-glass: rgba(108, 99, 255, 0.04);
-  --bg-hover: #f0f0ff;
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-glass: #EFF6FF;
+  --bg-hover: #F1F5F9;
+  --bg-tint: #EFF6FF;
 
-  /* Text */
-  --text-primary: #1a1a2e;
-  --text-secondary: #475569;
-  --text-muted: #59636e;
-  --text-inverse: #ffffff;
+  /* Text (WCAG AAA high contrast) */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
 
-  /* Accent Colors */
-  --accent-primary: #6c63ff;
-  --accent-secondary: #a29bfe;
-  --accent-tertiary: #fd79a8;
-  --accent-cyan: #00cec9;
-  --accent-emerald: #00b894;
-  --accent-amber: #fdcb6e;
-  --accent-red: #e17055;
-  --accent-blue: #0984e3;
+  /* Primary Brand Accent — Royal Blue */
+  --accent-primary: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-tint: #EFF6FF;
+  --accent-secondary: #3B82F6;
+  --accent-tertiary: #E11D48;
+  --accent-cyan: #0D9488;
+  --accent-emerald: #059669;
+  --accent-amber: #D97706;
+  --accent-red: #DC2626;
+  --accent-blue: #2563EB;
+  --accent-indigo: #4F46E5;
+  --accent-rose: #E11D48;
+  --accent-teal: #0D9488;
 
-  /* Semantic Colors */
-  --success: #00b894;
-  --warning: #fdcb6e;
-  --danger: #e17055;
-  --info: #0984e3;
+  /* Niche Soft Tints */
+  --niche-islamic-fg: #059669;
+  --niche-islamic-bg: #ECFDF5;
+  --niche-finance-fg: #2563EB;
+  --niche-finance-bg: #EFF6FF;
+  --niche-pdf-fg: #E11D48;
+  --niche-pdf-bg: #FFF1F2;
+  --niche-ai-fg: #4F46E5;
+  --niche-ai-bg: #EEF2FF;
+  --niche-health-fg: #0D9488;
+  --niche-health-bg: #F0FDFA;
+
+  /* Semantic Status Colors */
+  --success: #16A34A;
+  --success-bg: #F0FDF4;
+  --warning: #D97706;
+  --warning-bg: #FFFBEB;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --info: #2563EB;
+  --info-bg: #EFF6FF;
 
   /* Borders */
-  --border-color: #e9ecef;
-  --border-focus: #6c63ff;
-  --border-glass: rgba(108, 99, 255, 0.15);
+  --border-color: #E2E8F0;
+  --border-focus: #2563EB;
+  --border-glass: #E2E8F0;
 
   /* Shadows */
-  --shadow-xs: 0 1px 3px rgba(0,0,0,0.06);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
-  --shadow: 0 4px 20px rgba(0,0,0,0.08);
-  --shadow-md: 0 8px 30px rgba(0,0,0,0.12);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,0.16);
-  --shadow-glow: 0 0 30px rgba(108,99,255,0.2);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px -1px rgba(15, 23, 42, 0.05);
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 28px -4px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 16px 40px -6px rgba(15, 23, 42, 0.09);
+  --shadow-glow: 0 4px 20px -2px rgba(37, 99, 235, 0.14);
 
   /* Gradients */
-  --gradient-main: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
-  --gradient-blue: linear-gradient(135deg, #0369a1, #0284c7);
-  --gradient-green: linear-gradient(135deg, #047857, #059669);
-  --gradient-orange: linear-gradient(135deg, #c2410c, #b45309);
-  --gradient-pink: linear-gradient(135deg, #be185d, #9d174d);
-  --gradient-purple: linear-gradient(135deg, #4338ca, #6d28d9);
-  --gradient-hero: linear-gradient(135deg, #4338ca 0%, #5b21b6 100%);
+  --gradient-main: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --gradient-blue: linear-gradient(135deg, #2563EB, #1D4ED8);
+  --gradient-green: linear-gradient(135deg, #059669, #047857);
+  --gradient-orange: linear-gradient(135deg, #D97706, #B45309);
+  --gradient-pink: linear-gradient(135deg, #E11D48, #BE123C);
+  --gradient-purple: linear-gradient(135deg, #4F46E5, #4338CA);
+  --gradient-hero: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
 
   /* Layout */
   --radius-sm: 6px;
   --radius: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
   /* Transitions */
-  --transition: all 0.3s ease;
+  --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-fast: all 0.15s ease;
-  --transition-slow: all 0.5s ease;
+  --transition-slow: all 0.35s ease;
 
   /* Spacing */
   --space-xs: 4px;
@@ -83,54 +107,46 @@
   --space-3xl: 64px;
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --font-alt: 'Poppins', sans-serif;
+  --font-alt: 'Plus Jakarta Sans', 'Inter', sans-serif;
 
   /* Nav */
   --nav-height: 68px;
-  --nav-bg: rgba(255, 255, 255, 0.92);
-  --nav-border: rgba(0,0,0,0.08);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --nav-border: #E2E8F0;
 }
 
 /* ============================================================
-   CSS VARIABLES — DARK MODE
+   UNIFIED LIGHT MODE (keep legacy selectors aligned)
    ============================================================ */
-[data-theme="dark"] {
-  /* Backgrounds */
-  --bg-primary: #0a0e1a;
-  --bg-secondary: #12192c;
-  --bg-card: #1a2238;
-  --bg-glass: rgba(255,255,255,0.04);
-  --bg-hover: #1e2d4a;
-
-  /* Text */
-  --text-primary: #e0e6ff;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-inverse: #0a0e1a;
-
-  /* Accent Colors */
-  --accent-primary: #7c73ff;
-  --accent-secondary: #a29bfe;
-
-  /* Borders */
-  --border-color: #2d3561;
-  --border-focus: #7c73ff;
-  --border-glass: rgba(255,255,255,0.08);
-
-  /* Shadows */
-  --shadow-xs: 0 1px 3px rgba(0,0,0,0.3);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
-  --shadow: 0 4px 20px rgba(0,0,0,0.4);
-  --shadow-md: 0 8px 30px rgba(0,0,0,0.5);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
-  --shadow-glow: 0 0 30px rgba(124,115,255,0.3);
-
-  /* Nav */
-  --nav-bg: rgba(10, 14, 26, 0.92);
-  --nav-border: rgba(255,255,255,0.08);
+[data-theme="dark"],
+[data-mode="dark"] {
+  color-scheme: light;
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-glass: #EFF6FF;
+  --bg-hover: #F1F5F9;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+  --accent-primary: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-secondary: #3B82F6;
+  --border-color: #E2E8F0;
+  --border-focus: #2563EB;
+  --border-glass: #E2E8F0;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px -1px rgba(15, 23, 42, 0.05);
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 28px -4px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 16px 40px -6px rgba(15, 23, 42, 0.09);
+  --shadow-glow: 0 4px 20px -2px rgba(37, 99, 235, 0.14);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --nav-border: #E2E8F0;
 }
 
 /* ============================================================
@@ -143,19 +159,21 @@
 }
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  background: #F8FAFC;
 }
 
 body {
   font-family: var(--font-sans);
   background: var(--bg-primary);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   line-height: 1.6;
   overflow-x: hidden;
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -1306,110 +1324,128 @@ input, select, textarea {
 }
 
 /* ============================================================
-   DARK MODE SPECIFIC OVERRIDES
+   LEGACY DARK-ATTRIBUTE NORMALIZATION → UNIFIED LIGHT THEME
    ============================================================ */
-[data-theme="dark"] .ht-navbar {
-  background: rgba(10, 14, 26, 0.92);
+[data-theme="dark"] .ht-navbar,
+[data-mode="dark"] .ht-navbar {
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid #E2E8F0;
 }
 
-[data-theme="dark"] .ht-card {
-  border-color: var(--border-color);
+[data-theme="dark"] .ht-card,
+[data-mode="dark"] .ht-card {
+  border-color: #E2E8F0;
+  background: #FFFFFF;
 }
 
 [data-theme="dark"] .ht-input,
 [data-theme="dark"] .ht-select,
 [data-theme="dark"] .ht-textarea {
-  background: var(--bg-secondary);
-  border-color: var(--border-color);
+  background: #F1F5F9;
+  border-color: #E2E8F0;
+  color: #0F172A;
 }
 
 [data-theme="dark"] .ht-table tbody tr:nth-child(even) {
-  background: rgba(255,255,255,0.02);
+  background: #F8FAFC;
 }
 
-/* ============================================================
-   THEME SYSTEM v3.0 — Light/Dark × 6 Accent Colors
-   All variables here are overridden by theme.js injecting
-   #ht-accent-vars <style> into <head> at runtime.
-   The :root block here acts as the fallback default.
-   ============================================================ */
-
-/* ── Shared accent aliases used throughout tool pages ── */
 :root {
-  --accent: var(--accent-primary, #6366f1);
-  --accent-rgb: 99,102,241;
-  --accent-hover: #4f46e5;
-  /* Convenience shorthands matching older variable names */
-  --accent-purple: var(--accent-primary, #6366f1);
-  --accent-blue:   var(--accent-primary, #6366f1);
-  --accent-cyan:   var(--accent-primary, #6366f1);
-  --gradient-main: linear-gradient(135deg, var(--accent-primary,#6366f1), var(--accent-hover,#4f46e5));
+  --accent: #2563EB;
+  --accent-rgb: 37,99,235;
+  --accent-hover: #1D4ED8;
+  --accent-tint: #EFF6FF;
+  --accent-purple: #4F46E5;
+  --accent-blue: #2563EB;
+  --accent-cyan: #0D9488;
+  --gradient-main: linear-gradient(135deg, #2563EB, #1D4ED8);
 }
 
-/* ── LIGHT MODE (data-mode="light" or data-theme="light") ── */
 [data-mode="light"],
-:root:not([data-mode="dark"]) {
-  --bg-primary:   #ffffff;
-  --bg-secondary: #f8fafc;
-  --bg-card:      #ffffff;
-  --bg-glass:     rgba(99,102,241,0.05);
-  --bg-hover:     #f0f0ff;
-  --text-primary:   #1e293b;
-  --text-secondary: #475569;
-  --text-muted:     #59636e;
-  --text-inverse:   #ffffff;
-  --border-color:   #e2e8f0;
-  --border-glass:   rgba(99,102,241,0.15);
-  --border-focus:   var(--accent-primary,#6366f1);
-  --shadow:         0 4px 20px rgba(0,0,0,0.08);
-  --shadow-glow:    0 0 30px rgba(99,102,241,0.15);
-  /* Backward compat */
-  --bg1:    #ffffff;
-  --bg2:    #f8fafc;
-  --surface: #ffffff;
-  --surface2: #f1f5f9;
-  --border:   #e2e8f0;
-}
-
-/* ── DARK MODE ── */
 [data-mode="dark"],
-[data-theme="dark"] {
-  --bg-primary:   #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-card:      #1e293b;
-  --bg-glass:     rgba(99,102,241,0.08);
-  --bg-hover:     #334155;
-  --text-primary:   #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted:     #94a3b8;
-  --text-inverse:   #0f172a;
-  --border-color:   #334155;
-  --border-glass:   rgba(99,102,241,0.2);
-  --border-focus:   var(--accent-primary,#6366f1);
-  --shadow:         0 4px 20px rgba(0,0,0,0.4);
-  --shadow-glow:    0 0 30px rgba(99,102,241,0.25);
-  /* Backward compat */
-  --bg1:    #0f172a;
-  --bg2:    #1e293b;
-  --surface: #1e293b;
-  --surface2: #334155;
-  --border:   #334155;
+[data-theme="light"],
+[data-theme="dark"],
+:root {
+  color-scheme: light;
+  --bg-primary:   #F8FAFC;
+  --bg-secondary: #F1F5F9;
+  --bg-card:      #FFFFFF;
+  --bg-glass:     #EFF6FF;
+  --bg-hover:     #F1F5F9;
+  --text-primary:   #0F172A;
+  --text-secondary: #334155;
+  --text-muted:     #64748B;
+  --text-inverse:   #FFFFFF;
+  --border-color:   #E2E8F0;
+  --border-glass:   #E2E8F0;
+  --border-focus:   #2563EB;
+  --shadow:         0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  --shadow-glow:    0 4px 20px -2px rgba(37, 99, 235, 0.14);
+  --bg:       #F8FAFC;
+  --bg1:      #F8FAFC;
+  --bg2:      #F1F5F9;
+  --surface:  #FFFFFF;
+  --surface2: #F1F5F9;
+  --border:   #E2E8F0;
+  --text:     #0F172A;
 }
 
-/* ── LIGHT data-theme alias (legacy pages use data-theme, not data-mode) ── */
-[data-theme="light"] {
-  --bg-primary:   #ffffff;
-  --bg-secondary: #f8fafc;
-  --bg-card:      #ffffff;
-  --bg-glass:     rgba(99,102,241,0.05);
-  --bg-hover:     #f0f0ff;
-  --text-primary:   #1e293b;
-  --text-secondary: #475569;
-  --text-muted:     #59636e;
-  --text-inverse:   #ffffff;
-  --border-color:   #e2e8f0;
-  --border-glass:   rgba(99,102,241,0.15);
-  --surface: #ffffff; --surface2: #f1f5f9; --border: #e2e8f0;
+/* ── Unified light-mode code blocks, articles, comparison tables & FAQ accordions ── */
+pre {
+  background: #F8FAFC;
+  color: #0F172A;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+}
+.ht-content-article,
+.ht-geo-article {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  color: #334155;
+}
+.ht-content-article h2, .ht-content-article h3,
+.ht-geo-article h2, .ht-geo-article h3 {
+  color: #0F172A;
+}
+.ht-content-article table, .ht-geo-article table {
+  border-collapse: collapse;
+  width: 100%;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ht-content-article thead th, .ht-geo-article thead th {
+  background: #F1F5F9;
+  color: #0F172A;
+  border-bottom: 1px solid #E2E8F0;
+}
+.ht-content-article tbody tr:nth-child(even), .ht-geo-article tbody tr:nth-child(even) {
+  background: #F8FAFC;
+}
+details {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  color: #334155;
+}
+details summary {
+  color: #0F172A;
+  font-weight: 600;
+}
+.ht-footer, .footer {
+  background: #F1F5F9;
+  border-top: 1px solid #E2E8F0;
+}
+.ht-footer-title { color: #0F172A; }
+.ht-footer-links a { color: #475569; }
+.ht-footer-links a:hover { color: #2563EB; }
+.theme-toggle-btn,
+.theme-toggle,
+[data-theme-toggle] {
+  display: none !important;
 }
 
 /* ── BODY background should always follow theme ── */
@@ -1516,14 +1552,15 @@ body {
   --accent-blue: #1d4ed8;
 }
 [data-accent="blue"] {
-  --accent: #0369a1;
-  --accent-primary: #0369a1;
-  --accent-hover: #075985;
-  --accent-rgb: 3,105,161;
-  --gradient-main: linear-gradient(135deg,#075985,#0369a1);
-  --accent-purple: #0369a1;
-  --accent-cyan: #0369a1;
-  --accent-blue: #0369a1;
+  --accent: #2563EB;
+  --accent-primary: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-tint: #EFF6FF;
+  --accent-rgb: 37,99,235;
+  --gradient-main: linear-gradient(135deg,#2563EB,#1D4ED8);
+  --accent-purple: #4F46E5;
+  --accent-cyan: #0D9488;
+  --accent-blue: #2563EB;
 }
 [data-accent="orange"] {
   --accent: #c2410c;
@@ -1566,54 +1603,30 @@ body {
   --accent-blue: #a16207;
 }
 [data-theme="dark"][data-accent="purple"] {
-  --accent: #a5b4fc;
-  --accent-purple: #a5b4fc;
-  --accent-cyan: #22d3ee;
-  --accent-blue: #93c5fd;
+  --accent: #2563EB;
+  --accent-purple: #4F46E5;
+  --accent-cyan: #0D9488;
+  --accent-blue: #2563EB;
 }
 
-/* ── THEME PICKER BUTTON (🎨 Theme) — injected by theme.js ── */
+/* ── THEME PICKER BUTTON (discreet in unified light mode) ── */
 .ht-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--bg-card, rgba(255,255,255,0.08));
-  border: 1px solid var(--border-glass, rgba(255,255,255,0.12));
-  color: var(--text-primary, #f1f5f9);
-  border-radius: 8px;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-family: inherit;
-}
-.ht-theme-btn:hover {
-  background: var(--accent, #6366f1);
-  color: #fff;
-  border-color: var(--accent, #6366f1);
+  display: none !important;
 }
 
 /* ── THEME PICKER OVERLAY ── */
 #ht-theme-overlay {
-  /* JS manages display:none/block */
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
-#ht-theme-picker {
-  /* Ensure it reads theme variables */
-  background: var(--bg-card, #1e293b);
-  color: var(--text-primary, #f1f5f9);
-}
-
-/* ── LIGHT MODE: fix picker panel for light theme ── */
+#ht-theme-picker,
 [data-mode="light"] #ht-theme-picker,
-[data-theme="light"] #ht-theme-picker {
-  background: #ffffff;
-  color: #1e293b;
-  border-color: rgba(0,0,0,0.1);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+[data-theme="light"] #ht-theme-picker,
+[data-mode="dark"] #ht-theme-picker,
+[data-theme="dark"] #ht-theme-picker {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #E2E8F0;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
 }
 
 /* ── CONTRAST FIX: ensure accent-colored buttons are always readable ── */

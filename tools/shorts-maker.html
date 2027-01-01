@@ -1001,7 +1001,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2025 HashmiTools.com · All rights reserved · Built with ❤️ for creators</p>
+      <p>© 2026 HashmiTools.com · All rights reserved · Built with ❤️ for creators</p>
     </div>
   </footer>
 
@@ -1024,7 +1024,7 @@
   const API_BASE = (function() {
     const stored = localStorage.getItem('ht_shorts_api_url');
     if (stored) return stored.replace(/\/$/, '');
-    return 'http://localhost:3001';
+    return window.location.origin;
   })();
 
   // ── State ───────────────────────────────────────────────────────────────

@@ -60,8 +60,6 @@
     .feature-tag { background: rgba(22,101,52,0.2); color: #4ade80; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; border: 1px solid rgba(22,101,52,0.4); }
     .tool-cta { display: inline-flex; align-items: center; gap: 6px; color: #4ade80; font-weight: 600; font-size: 0.9rem; }
     .tool-badge { position: absolute; top: 16px; right: 16px; background: linear-gradient(135deg, #065f46, #166534); color: #fff; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
-    .coming-soon-card { opacity: 0.6; }
-    .coming-soon-card::after { content: 'Coming Soon'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); background: rgba(0,0,0,0.8); color: #fff; padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 1rem; }
     .update-banner { background: linear-gradient(135deg, rgba(22,163,74,0.15), rgba(16,185,129,0.1)); border: 1px solid rgba(22,163,74,0.3); border-radius: 12px; padding: 16px 20px; margin: 24px 0; display: flex; gap: 12px; align-items: center; }
     .update-banner i { color: #4ade80; font-size: 1.5rem; }
     .update-banner p { color: var(--text-secondary); font-size: 0.9rem; margin: 0; }
@@ -142,10 +140,10 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "What Pakistan-specific tools are available?", "acceptedAnswer": { "@type": "Answer", "text": "Pakistan Income Tax Calculator 2025-26, Prayer Times for Pakistan cities, Currency Converter with PKR, and more localised tools." } },
-      { "@type": "Question", "name": "Are the Pakistan tax slabs up to date?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — the tax calculator is updated for the Finance Act 2025-26 effective July 2025." } },
-      { "@type": "Question", "name": "Do the tools support Urdu?", "acceptedAnswer": { "@type": "Answer", "text": "The interface is in English but all calculations are relevant to Pakistani users." } },
-      { "@type": "Question", "name": "Is HashmiTools based in Pakistan?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — HashmiTools is a Pakistani platform, built for Pakistani users with local content and tools." } }
+      { "@type": "Question", "name": "What Pakistan-specific tools are available?", "acceptedAnswer": { "@type": "Answer", "text": "Pakistan Income Tax Calculator, Zakat Calculator (PKR), Islamic Inheritance Calculator, Home Loan & Mortgage Calculator, Prayer Times for Pakistan cities, and PKR Currency Converter." } },
+      { "@type": "Question", "name": "Which Pakistan tax year does the calculator use?", "acceptedAnswer": { "@type": "Answer", "text": "The tax calculator currently uses the FY 2024–25 FBR reference slabs for salaried and non-salaried individuals. Verify official filings against the FBR Iris portal." } },
+      { "@type": "Question", "name": "Do the tools support Urdu?", "acceptedAnswer": { "@type": "Answer", "text": "The interface is in English with calculations, currencies, and jurisprudence relevant to Pakistani users." } },
+      { "@type": "Question", "name": "Is HashmiTools based in Pakistan?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — HashmiTools is based in Karachi, Pakistan, built for Pakistani and global users with local financial and Islamic tools." } }
     ]
   }
   </script>
@@ -188,8 +186,8 @@
     <h1 class="hero-title">Pakistan Tools</h1>
     <p class="hero-desc">Pakistan-specific financial tools — FBR tax calculations, PKR currency conversion, and more.</p>
     <div class="hero-stats">
-      <div class="hero-stat"><strong>2</strong><span>Live Tools</span></div>
-      <div class="hero-stat"><strong>FBR</strong><span>2024-25 Slabs</span></div>
+      <div class="hero-stat"><strong>6</strong><span>Live Tools</span></div>
+      <div class="hero-stat"><strong>FBR</strong><span>Reference Slabs</span></div>
       <div class="hero-stat"><strong>PKR</strong><span>Live Rates</span></div>
     </div>
   </section>
@@ -205,26 +203,24 @@
   </div>
 
   <div class="container">
-    <div class="ad-slot">
-<p>Advertisement</p></div>
     <div class="update-banner">
-      <i class="fas fa-check-circle"></i>
-      <p><strong>✅ Updated for Budget 2024-25:</strong> Our Pakistan Tax Calculator uses the latest FBR income tax slabs announced in the federal budget. Both salaried and non-salaried individuals are covered with accurate tax computations.</p>
+      <i class="fas fa-info-circle"></i>
+      <p><strong>FY 2024–25 Reference Slabs:</strong> Our Pakistan Tax Calculator currently models the FY 2024–25 Federal Board of Revenue (FBR) slabs for salaried and non-salaried individuals. Always verify final filings against the official FBR Iris portal.</p>
     </div>
   </div>
 
   <section class="tools-section">
     <div class="container">
       <h2 class="section-title">Pakistan Tools</h2>
-      <p class="section-subtitle">Built specifically for Pakistani users — accurate, updated, and easy to use</p>
+      <p class="section-subtitle">Built specifically for Pakistani users — accurate, fast, and free with no signup</p>
       <div class="tools-grid">
 
         <a href="pakistan-tax.html" class="tool-card">
-          <span class="tool-badge">⭐ Updated</span>
+          <span class="tool-badge">⭐ Popular</span>
           <div class="tool-icon">💼</div>
           <h3 class="tool-name">Pakistan Income Tax Calculator</h3>
-          <p class="tool-desc">FBR 2024-25 income tax slabs for salaried & business income. Monthly tax deduction, effective tax rate, net take-home salary breakdown with tax on bonus.</p>
-          <div class="tool-features"><span class="feature-tag">FBR 2024-25</span><span class="feature-tag">Salaried</span><span class="feature-tag">Non-Salaried</span><span class="feature-tag">Monthly Deduction</span></div>
+          <p class="tool-desc">FBR FY 2024–25 reference income tax slabs for salaried &amp; business income. Shows monthly withholding deduction, effective tax rate, and net take-home pay.</p>
+          <div class="tool-features"><span class="feature-tag">FBR 2024–25</span><span class="feature-tag">Salaried</span><span class="feature-tag">Non-Salaried</span><span class="feature-tag">Monthly Breakdown</span></div>
           <span class="tool-cta">Calculate Tax <i class="fas fa-arrow-right"></i></span>
         </a>
 
@@ -232,38 +228,48 @@
           <span class="tool-badge">🔥 Live</span>
           <div class="tool-icon">💱</div>
           <h3 class="tool-name">PKR Currency Converter</h3>
-          <p class="tool-desc">Real-time PKR to USD, EUR, GBP, SAR, AED, AUD, CAD conversion. Live exchange rates, historical comparison, popular PKR pairs.</p>
-          <div class="tool-features"><span class="feature-tag">Live PKR Rates</span><span class="feature-tag">15+ Currencies</span><span class="feature-tag">SAR/AED</span><span class="feature-tag">History</span></div>
+          <p class="tool-desc">Real-time PKR to USD, EUR, GBP, SAR, AED, AUD, CAD conversion. Useful for freelancers, importers, travelers, and overseas Pakistani remittances.</p>
+          <div class="tool-features"><span class="feature-tag">Live PKR Rates</span><span class="feature-tag">30+ Currencies</span><span class="feature-tag">SAR/AED</span><span class="feature-tag">Instant</span></div>
           <span class="tool-cta">Convert PKR <i class="fas fa-arrow-right"></i></span>
         </a>
 
-      </div>
+        <a href="zakat-calculator.html" class="tool-card">
+          <span class="tool-badge">🕌 Essential</span>
+          <div class="tool-icon">💰</div>
+          <h3 class="tool-name">Zakat Calculator (PKR)</h3>
+          <p class="tool-desc">Calculate annual Zakat on cash, bank savings, gold, silver, investments, and business inventory using gold or silver Nisab thresholds in PKR.</p>
+          <div class="tool-features"><span class="feature-tag">Gold/Silver Nisab</span><span class="feature-tag">PKR</span><span class="feature-tag">All Assets</span></div>
+          <span class="tool-cta">Calculate Zakat <i class="fas fa-arrow-right"></i></span>
+        </a>
 
-      <div style="margin-top:48px">
-        <h3 style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin-bottom:8px">🚀 Coming Soon</h3>
-        <p style="color:var(--text-secondary);margin-bottom:24px">More Pakistan-specific tools in development</p>
-        <div class="tools-grid">
-          <div class="tool-card coming-soon-card" style="pointer-events:none">
-            <div class="tool-icon">🏢</div>
-            <h3 class="tool-name">EOBI & PESSI Calculator</h3>
-            <p class="tool-desc">Calculate EOBI contributions, PESSI deductions, and social security payments for employers and employees.</p>
-          </div>
-          <div class="tool-card coming-soon-card" style="pointer-events:none">
-            <div class="tool-icon">📊</div>
-            <h3 class="tool-name">Pakistan Stock Market Tools</h3>
-            <p class="tool-desc">PSX index tracker, portfolio calculator, dividend yield calculator for KSE-100 listed companies.</p>
-          </div>
-          <div class="tool-card coming-soon-card" style="pointer-events:none">
-            <div class="tool-icon">🏠</div>
-            <h3 class="tool-name">Pakistan Property Tax Calculator</h3>
-            <p class="tool-desc">Calculate property tax, stamp duty, CVT for property purchases in major Pakistani cities.</p>
-          </div>
-        </div>
+        <a href="inheritance-calculator.html" class="tool-card">
+          <span class="tool-badge">⚖️ Faraid</span>
+          <div class="tool-icon">📜</div>
+          <h3 class="tool-name">Islamic Inheritance Calculator</h3>
+          <p class="tool-desc">Compute Faraid estate shares across 17 heir categories including Awl and Radd rules aligned with Muslim Personal Law applied in Pakistan.</p>
+          <div class="tool-features"><span class="feature-tag">17 Heir Types</span><span class="feature-tag">Exact Fractions</span><span class="feature-tag">Hanafi &amp; More</span></div>
+          <span class="tool-cta">Calculate Shares <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+        <a href="mortgage-calculator.html" class="tool-card">
+          <div class="tool-icon">🏠</div>
+          <h3 class="tool-name">Home Loan &amp; Mortgage Calculator</h3>
+          <p class="tool-desc">Estimate monthly installments, total markup cost, and amortization schedules for Pakistani home financing and Diminishing Musharakah planning.</p>
+          <div class="tool-features"><span class="feature-tag">Amortization</span><span class="feature-tag">Charts</span><span class="feature-tag">PDF Report</span></div>
+          <span class="tool-cta">Estimate Mortgage <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+        <a href="prayer-times.html" class="tool-card">
+          <div class="tool-icon">🕌</div>
+          <h3 class="tool-name">Pakistan Prayer Times</h3>
+          <p class="tool-desc">Daily Fajr, Dhuhr, Asr, Maghrib, and Isha timings for Karachi, Lahore, Islamabad, Peshawar, Quetta, and any global city using the Karachi method.</p>
+          <div class="tool-features"><span class="feature-tag">Karachi Method</span><span class="feature-tag">Hanafi Asr</span><span class="feature-tag">GPS / City</span></div>
+          <span class="tool-cta">View Timings <i class="fas fa-arrow-right"></i></span>
+        </a>
+
       </div>
     </div>
   </section>
-
-  <div class="container"><div class="ad-slot"><p>Advertisement — 336×280</p></div></div>
 
   <section class="faq-section">
     <div class="container">
@@ -365,6 +371,8 @@
       <p style="color:var(--text-secondary)">© 2026 <a href="../index.html" style="color:#4ade80">HashmiTools.com</a> — Free Pakistan Tools</p>
       <div style="display:flex;gap:24px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
         <a href="../about.html" style="color:var(--text-muted);font-size:0.9rem">About</a>
+        <a href="../blog.html" style="color:var(--text-muted);font-size:0.9rem">Blog</a>
+        <a href="../disclaimer.html" style="color:var(--text-muted);font-size:0.9rem">Disclaimer</a>
         <a href="../privacy.html" style="color:var(--text-muted);font-size:0.9rem">Privacy Policy</a>
         <a href="../terms.html" style="color:var(--text-muted);font-size:0.9rem">Terms</a>
         <a href="../contact.html" style="color:var(--text-muted);font-size:0.9rem">Contact</a>

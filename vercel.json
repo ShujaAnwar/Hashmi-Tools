@@ -8,7 +8,12 @@
           "value": "hashmitools.vercel.app"
         }
       ],
-      "destination": "https://hashmitools.com/$1",
+      "destination": "https://www.hashmitools.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/tools/compress-pdf.html",
+      "destination": "/tools/pdf-compress.html",
       "permanent": true
     }
   ],

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>HashmiTools Blog</title>
+    <link>https://www.hashmitools.com/blog.html</link>
+    <description>Practical guides on Islamic finance, Zakat, Pakistan income tax, freelancing, AI tools, and developer utilities.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://www.hashmitools.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Complete Guide to Calculating Zakat on Savings &amp; Investments</title>
+      <link>https://www.hashmitools.com/blog/zakat-guide-2025.html</link>
+      <guid>https://www.hashmitools.com/blog/zakat-guide-2025.html</guid>
+      <description>A comprehensive breakdown of how to calculate Zakat on bank savings, stocks, mutual funds, gold, and business assets.</description>
+    </item>
+    <item>
+      <title>Pakistan Income Tax Guide: FBR Tax Slabs Explained</title>
+      <link>https://www.hashmitools.com/blog/pakistan-tax-guide.html</link>
+      <guid>https://www.hashmitools.com/blog/pakistan-tax-guide.html</guid>
+      <description>Everything you need to know about Pakistan income tax slabs for salaried and non-salaried individuals.</description>
+    </item>
+    <item>
+      <title>Islamic Inheritance (Faraid): Property Distribution Guide</title>
+      <link>https://www.hashmitools.com/blog/islamic-inheritance-guide.html</link>
+      <guid>https://www.hashmitools.com/blog/islamic-inheritance-guide.html</guid>
+      <description>A clear explanation of Islamic inheritance law — who inherits, fixed shares, Asabah, Awl, and worked examples.</description>
+    </item>
+    <item>
+      <title>EMI vs Cash Payment in Pakistan: Which Is Smarter?</title>
+      <link>https://www.hashmitools.com/blog/emi-vs-cash-pakistan.html</link>
+      <guid>https://www.hashmitools.com/blog/emi-vs-cash-pakistan.html</guid>
+      <description>A data-driven comparison of financing vs paying cash for a car or home in Pakistan.</description>
+    </item>
+    <item>
+      <title>How to Start Freelancing in Pakistan: Step-by-Step Guide</title>
+      <link>https://www.hashmitools.com/blog/freelancing-pakistan-guide.html</link>
+      <guid>https://www.hashmitools.com/blog/freelancing-pakistan-guide.html</guid>
+      <description>A complete guide for Pakistani professionals starting on Upwork, Fiverr, and direct international clients.</description>
+    </item>
+    <item>
+      <title>10 Best Free AI Tools Every Freelancer Should Use</title>
+      <link>https://www.hashmitools.com/blog/ai-tools-freelancers.html</link>
+      <guid>https://www.hashmitools.com/blog/ai-tools-freelancers.html</guid>
+      <description>Boost your productivity and workflow quality with practical free AI tools.</description>
+    </item>
+    <item>
+      <title>Best Banks in Pakistan for Savings Accounts Compared</title>
+      <link>https://www.hashmitools.com/blog/pakistan-banks-savings-2025.html</link>
+      <guid>https://www.hashmitools.com/blog/pakistan-banks-savings-2025.html</guid>
+      <description>A comparison of major Pakistani bank savings account types, profit structures, and minimum balances.</description>
+    </item>
+    <item>
+      <title>How to Use an AI Hashtag Generator for Stronger Instagram Reach</title>
+      <link>https://www.hashmitools.com/blog/ai-hashtag-instagram.html</link>
+      <guid>https://www.hashmitools.com/blog/ai-hashtag-instagram.html</guid>
+      <description>Step-by-step hashtag tier strategy for improving discoverability and engagement on Instagram.</description>
+    </item>
+    <item>
+      <title>15 Online Developer Tools Every Programmer Should Bookmark</title>
+      <link>https://www.hashmitools.com/blog/developer-tools-2025.html</link>
+      <guid>https://www.hashmitools.com/blog/developer-tools-2025.html</guid>
+      <description>Essential browser-based developer utilities including JSON formatters, encoders, QR generators, and password tools.</description>
+    </item>
+  </channel>
+</rss>

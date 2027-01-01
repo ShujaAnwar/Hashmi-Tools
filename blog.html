@@ -7,6 +7,7 @@
   <meta name="description" content="HashmiTools Blog – Expert guides on Islamic Finance, Zakat, Pakistan Tax, AI Tools, Freelancing, and Digital Productivity. Learn and grow." />
   <meta name="keywords" content="zakat guide, pakistan income tax, ai tools guide, freelancing tips, islamic finance, digital tools" />
   <link rel="canonical" href="https://www.hashmitools.com/blog.html" />
+  <link rel="alternate" type="application/rss+xml" title="HashmiTools Blog RSS" href="https://www.hashmitools.com/rss.xml" />
   <link rel="alternate" hreflang="en" href="https://www.hashmitools.com/blog.html" />
   <link rel="alternate" hreflang="x-default" href="https://www.hashmitools.com/blog.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -224,12 +225,12 @@
 
       </div>
 
-      <!-- Load More / Pagination -->
-      <div style="text-align:center;margin-top:40px;" id="noResults" style="display:none;"></div>
+      <!-- Empty search state & RSS link -->
+      <div id="noResults" style="display:none;text-align:center;margin-top:40px;"></div>
       <div style="text-align:center;margin-top:40px;">
-        <button class="btn btn-outline" id="loadMoreBtn" onclick="loadMore()">
-          <i class="fas fa-plus"></i> Load More Articles
-        </button>
+        <a href="rss.xml" class="btn btn-outline" target="_blank" rel="noopener">
+          <i class="fas fa-rss"></i> Subscribe via RSS Feed
+        </a>
       </div>
 
       <!-- About the blog -->
@@ -245,27 +246,26 @@
     </div>
   </main>
 
-  <!-- Newsletter Section -->
+  <!-- Follow Updates Section -->
   <section style="padding:80px 0;background:var(--bg-secondary);">
     <div class="container">
       <div class="cta-content" style="background:var(--bg-card);border:1px solid var(--border-glass);border-radius:24px;padding:48px 32px;text-align:center;position:relative;overflow:hidden;">
         <div class="cta-orb"></div>
         <div style="font-size:2.5rem;margin-bottom:12px;">📬</div>
-        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:10px;">Stay Updated</h2>
-        <p style="color:var(--text-secondary);margin-bottom:24px;max-width:400px;margin-left:auto;margin-right:auto;">Get the latest guides, tool updates, and Islamic finance tips delivered to your inbox. No spam, ever.</p>
-        <div style="display:flex;max-width:420px;margin:0 auto;gap:8px;">
-          <input type="email" id="newsletterEmail" class="form-input" placeholder="your@email.com" style="flex:1;" />
-          <button class="btn btn-primary" onclick="subscribeNewsletter()"><i class="fas fa-paper-plane"></i> Subscribe</button>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:10px;">Suggest a Guide or Follow via RSS</h2>
+        <p style="color:var(--text-secondary);margin-bottom:24px;max-width:460px;margin-left:auto;margin-right:auto;">Read new HashmiTools guides in any RSS reader, or suggest a finance, Islamic, or developer topic for our team to cover next.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a href="rss.xml" class="btn btn-primary" target="_blank" rel="noopener"><i class="fas fa-rss"></i> Open RSS Feed</a>
+          <a href="contact.html" class="btn btn-outline"><i class="fas fa-envelope"></i> Suggest a Topic</a>
         </div>
-        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;">We respect your privacy. Unsubscribe anytime.</p>
       </div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="footer-bottom"><div class="container"><div class="footer-bottom-content">
-      <p>© 2025 <strong>HashmiTools.com</strong></p>
-      <div class="footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
+      <p>© 2026 <strong>HashmiTools.com</strong></p>
+      <div class="footer-bottom-links"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="sitemap.xml">Sitemap</a></div>
     </div></div></div>
   </footer>
   <button class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></button>
@@ -303,19 +303,6 @@
     }
   }
 
-  function loadMore() {
-    HashmiTools.showToast('More articles coming soon! Subscribe to our newsletter to be notified.', 'info', 4000);
-  }
-
-  function subscribeNewsletter() {
-    const email = document.getElementById('newsletterEmail').value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      HashmiTools.showToast('Please enter a valid email address.', 'error');
-      return;
-    }
-    HashmiTools.showToast(`✅ Subscribed successfully! Welcome to HashmiTools newsletter.`, 'success', 4000);
-    document.getElementById('newsletterEmail').value = '';
-  }
   </script>
 </body>
 </html>

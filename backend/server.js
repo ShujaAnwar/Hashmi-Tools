@@ -35,7 +35,12 @@ const { generateHighlightTimeline, findTopMoments }          = require('./highli
 const { generateAllMetadata, fetchYouTubeMetadata }          = require('./aiMetadata');
 
 const app  = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(s => s.trim()).filter(Boolean)
+  : ['*'];
+
+app.set('trust proxy', 1);
 
 // ─── Directory setup ──────────────────────────────────────────────────────────
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -389,6 +394,30 @@ app.get('/api/download-all/:jobId', async (req, res) => {
 
   await archive.finalize();
 });
+
+// ─── Unknown API route handler ───────────────────────────────────────────────
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+
+// ─── Redirect duplicate URLs to canonical pages ──────────────────────────────
+app.get('/tools/compress-pdf.html', (req, res) => {
+  res.redirect(301, '/tools/pdf-compress.html');
+});
+
+// ─── Static site (HashmiTools frontend) ──────────────────────────────────────
+const SITE_ROOT = path.join(__dirname, '..');
+const BLOCKED_STATIC_PATHS = /^\/(backend|node_modules|scripts|\.env|\.git|package(-lock)?\.json|metadata\.json)/i;
+app.use((req, res, next) => {
+  if (BLOCKED_STATIC_PATHS.test(req.path)) {
+    return res.status(404).send('Not found');
+  }
+  next();
+});
+app.use(express.static(SITE_ROOT, {
+  extensions: ['html'],
+  dotfiles: 'ignore',
+}));
 
 // ─── Error handler ────────────────────────────────────────────────────────────
 app.use((err, req, res, next) => {

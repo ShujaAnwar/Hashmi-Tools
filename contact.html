@@ -170,10 +170,14 @@
             </form>
 
             <div id="contactSuccess" style="display:none;text-align:center;padding:32px 20px;">
-              <div style="font-size:3rem;margin-bottom:14px;">✅</div>
-              <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:8px;">Message Sent!</h3>
-              <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:16px;">Thank you for contacting us. We'll get back to you within 24-48 hours.</p>
-              <a href="index.html" class="btn btn-primary">← Back to Tools</a>
+              <div style="font-size:3rem;margin-bottom:14px;">✉️</div>
+              <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:8px;">Draft Ready to Send</h3>
+              <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:16px;">Your email app should open with your message pre-filled. If it didn't open automatically, send it directly via email or WhatsApp below.</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <a id="contactMailtoBtn" href="mailto:hello@hashmitools.com" class="btn btn-primary"><i class="fas fa-envelope"></i> Open Email Draft</a>
+                <a href="https://wa.me/923132710182" target="_blank" rel="noopener" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+                <button type="button" class="btn btn-outline" onclick="resetContactForm()">Write Another Message</button>
+              </div>
             </div>
           </div>
         </div>
@@ -246,7 +250,7 @@
     </div>
   </main>
 
-  <footer class="footer"><div class="footer-bottom"><div class="container"><div class="footer-bottom-content"><p>© 2025 <strong>HashmiTools.com</strong></p><div class="footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div></div></div></footer>
+  <footer class="footer"><div class="footer-bottom"><div class="container"><div class="footer-bottom-content"><p>© 2026 <strong>HashmiTools.com</strong></p><div class="footer-bottom-links"><a href="about.html">About</a><a href="blog.html">Blog</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="sitemap.xml">Sitemap</a></div></div></div></div></footer>
   <button class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></button>
 
   <script src="js/main.js"></script>
@@ -257,13 +261,26 @@
 
   function submitContact(e) {
     e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    btn.disabled = true;
-    setTimeout(() => {
-      document.getElementById('contactForm').style.display = 'none';
-      document.getElementById('contactSuccess').style.display = 'block';
-    }, 1500);
+    const name = document.getElementById('contactName').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const subjectEl = document.getElementById('contactSubject');
+    const subjectLabel = subjectEl.options[subjectEl.selectedIndex]?.text || 'General Inquiry';
+    const message = document.getElementById('contactMessage').value.trim();
+    const source = document.getElementById('contactSource').value || 'Direct';
+    const subject = encodeURIComponent(`[HashmiTools] ${subjectLabel} — ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${subjectLabel}\nFound via: ${source}\n\nMessage:\n${message}`);
+    const mailtoUrl = `mailto:hello@hashmitools.com?subject=${subject}&body=${body}`;
+    document.getElementById('contactMailtoBtn').href = mailtoUrl;
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('contactSuccess').style.display = 'block';
+    window.location.href = mailtoUrl;
+  }
+
+  function resetContactForm() {
+    document.getElementById('contactForm').reset();
+    document.getElementById('msgCount').textContent = '0/1000';
+    document.getElementById('contactSuccess').style.display = 'none';
+    document.getElementById('contactForm').style.display = 'block';
   }
   </script>
 </body>

@@ -296,7 +296,13 @@
     return a;
   }
 
+  var lastToggleAt = 0;
   function toggleMode() {
+    var now = Date.now();
+    if (now - lastToggleAt < 80) {
+      return load(MODE_KEY) || DEFAULT_MODE;
+    }
+    lastToggleAt = now;
     var current = load(MODE_KEY) || DEFAULT_MODE;
     return setMode(current === 'dark' ? 'light' : 'dark');
   }
@@ -328,6 +334,10 @@
         '#themeToggle, .theme-toggle, .theme-toggle-btn, [data-theme-toggle], .theme-btn'
       );
       if (btn && !btn.classList.contains('ht-theme-btn')) {
+        var inlineHandler = btn.getAttribute('onclick') || '';
+        if (inlineHandler.indexOf('toggleTheme') !== -1) {
+          return;
+        }
         e.preventDefault();
         toggleMode();
       }

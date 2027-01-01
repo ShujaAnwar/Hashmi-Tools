@@ -672,8 +672,8 @@ a{color:var(--accent);text-decoration:none}
   <a href="../index.html" class="hdr-brand">⚡ Hashmi<span>Tools</span></a>
   <div class="hdr-sep"></div>
   <span class="hdr-title">PDF Editor</span>
-  <button class="hdr-btn" id="mobileMenuBtn" style="display:none" onclick="togglePanel('left')"><i class="fas fa-columns"></i></button>
-  <button class="hdr-btn" id="mobilePropsBtn" style="display:none" onclick="togglePanel('right')"><i class="fas fa-sliders-h"></i></button>
+  <button class="hdr-btn" id="mobileMenuBtn" style="display:none" onclick="togglePanel('left')" aria-label="Action"><i class="fas fa-columns"></i></button>
+  <button class="hdr-btn" id="mobilePropsBtn" style="display:none" onclick="togglePanel('right')" aria-label="Action"><i class="fas fa-sliders-h"></i></button>
   <div class="hdr-space"></div>
   <button class="hdr-btn" id="openBtn"><i class="fas fa-folder-open"></i> Open PDF</button>
   <button class="hdr-btn" id="darkBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
@@ -762,9 +762,9 @@ a{color:var(--accent);text-decoration:none}
 
     <!-- Page Nav -->
     <div id="page-nav">
-      <button id="prev-btn" onclick="prevPage()" disabled><i class="fas fa-chevron-left"></i></button>
+      <button id="prev-btn" onclick="prevPage()" disabled aria-label="Action"><i class="fas fa-chevron-left"></i></button>
       <span id="pg-display">1 / 1</span>
-      <button id="next-btn" onclick="nextPage()" disabled><i class="fas fa-chevron-right"></i></button>
+      <button id="next-btn" onclick="nextPage()" disabled aria-label="Action"><i class="fas fa-chevron-right"></i></button>
       <button class="tb-btn" style="width:auto;height:28px;padding:0 8px;font-size:11px;background:rgba(255,255,255,.15);color:#fff;border-radius:4px" onclick="fitWidth()">Fit W</button>
     </div>
 
@@ -829,7 +829,7 @@ a{color:var(--accent);text-decoration:none}
 <div id="save-progress">
   <div class="save-box">
     <div class="spinner" style="margin:0 auto 14px"></div>
-    <h3>Saving PDF...</h3>
+    <h2>Saving PDF...</h2>
     <div id="save-prog-bar"><div id="save-prog-fill"></div></div>
     <div id="save-prog-txt">Preparing...</div>
   </div>
@@ -840,7 +840,7 @@ a{color:var(--accent);text-decoration:none}
   <div class="modal modal-md">
     <div class="modal-hdr">
       <span>Add Signature</span>
-      <button class="modal-close" onclick="closeModal('sig-modal')"><i class="fas fa-times"></i></button>
+      <button class="modal-close" onclick="closeModal('sig-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body">
       <div class="tab-bar">
@@ -890,7 +890,7 @@ a{color:var(--accent);text-decoration:none}
   <div class="modal modal-md">
     <div class="modal-hdr">
       <span>⌨️ Keyboard Shortcuts</span>
-      <button class="modal-close" onclick="closeModal('shortcuts-modal')"><i class="fas fa-times"></i></button>
+      <button class="modal-close" onclick="closeModal('shortcuts-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
@@ -919,7 +919,7 @@ a{color:var(--accent);text-decoration:none}
 <!-- PASSWORD PROTECTED PDF MODAL -->
 <div class="modal-overlay" id="pass-modal">
   <div class="modal modal-sm">
-    <div class="modal-hdr"><span>🔒 Password Protected</span><button class="modal-close" onclick="closeModal('pass-modal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-hdr"><span>🔒 Password Protected</span><button class="modal-close" onclick="closeModal('pass-modal')" aria-label="Close"><i class="fas fa-times"></i></button></div>
     <div class="modal-body">
       <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">This PDF is password protected. Please remove the password first.</p>
       <a href="pdf.html" class="btn btn-primary" style="display:inline-flex;gap:6px;align-items:center"><i class="fas fa-unlock"></i> Go to Unlock PDF Tool</a>
@@ -1796,9 +1796,9 @@ function buildTextPropsHTML(){
       </div></div>
     <div class="prop-row"><label>Align</label>
       <div class="prop-btn-row">
-        <button class="prop-btn text-align-btn active-toggle" data-align="left" onclick="setTextAlign(this)"><i class="fas fa-align-left"></i></button>
-        <button class="prop-btn text-align-btn" data-align="center" onclick="setTextAlign(this)"><i class="fas fa-align-center"></i></button>
-        <button class="prop-btn text-align-btn" data-align="right" onclick="setTextAlign(this)"><i class="fas fa-align-right"></i></button>
+        <button class="prop-btn text-align-btn active-toggle" data-align="left" onclick="setTextAlign(this)" aria-label="Action"><i class="fas fa-align-left"></i></button>
+        <button class="prop-btn text-align-btn" data-align="center" onclick="setTextAlign(this)" aria-label="Action"><i class="fas fa-align-center"></i></button>
+        <button class="prop-btn text-align-btn" data-align="right" onclick="setTextAlign(this)" aria-label="Action"><i class="fas fa-align-right"></i></button>
       </div></div>
     <div class="prop-row"><label>Color</label><input type="color" class="prop-clr" id="text-color" value="#1a1a1a"></div>
     <div class="prop-row"><label>Opacity</label><input type="range" class="prop-slider" id="text-opacity" min="10" max="100" value="100"></div>

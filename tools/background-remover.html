@@ -259,7 +259,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
     <li><a href="../index.html">Home</a></li>
     <li><a href="../trending.html">Tools</a></li>
   </ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 <div class="page-wrapper">
@@ -290,7 +290,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
   <div class="card">
     <div class="card-header">
       <div class="card-icon" style="background:rgba(139,92,246,.15);color:#8b5cf6"><i class="fas fa-upload"></i></div>
-      <h3>Upload Image</h3>
+      <h2>Upload Image</h2>
     </div>
     <div class="card-body">
       <div class="dropzone" id="dropzone" onclick="document.getElementById('imgInput').click()" ondragover="dover(event)" ondragleave="dleave(event)" ondrop="ddrop(event)">

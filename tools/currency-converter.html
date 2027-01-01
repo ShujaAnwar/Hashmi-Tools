@@ -205,14 +205,14 @@
         <a href="../blog.html" class="nav-link">Blog</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
-        <button class="nav-search-btn" id="navSearchBtn"><i class="fas fa-search"></i></button>
-        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-search-btn" id="navSearchBtn" aria-label="Search tools"><i class="fas fa-search"></i></button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search tools..." /><button class="search-close" id="searchClose"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
+  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search tools..." /><button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
 
   <section class="tool-page-header">
     <div class="container">
@@ -296,7 +296,7 @@
           </div>
 
           <div class="faq-section">
-            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h3>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h2>
             <div class="faq-item"><div class="faq-question">Are these exchange rates real-time? <span class="faq-icon">+</span></div><div class="faq-answer">Our rates are updated regularly and are close to interbank rates. For critical financial transactions, always verify with your bank or financial institution for exact current rates.</div></div>
             <div class="faq-item"><div class="faq-question">What is the current PKR to USD rate? <span class="faq-icon">+</span></div><div class="faq-answer">Exchange rates fluctuate daily. Use our converter above for the latest approximate rates. As of 2025, 1 USD ≈ 278-285 PKR (approximate, subject to change).</div></div>
           </div>
@@ -465,7 +465,7 @@
     </article>
   </section>
   <footer class="footer"><div class="footer-bottom"><div class="container"><div class="footer-bottom-content"><p>© 2026 <strong>HashmiTools.com</strong></p><div class="footer-bottom-links"><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></div></div></div></div></footer>
-  <button class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></button>
+  <button class="scroll-top" id="scrollTop" aria-label="Scroll to top"><i class="fas fa-arrow-up"></i></button>
 
   <script src="../js/main.js"></script>
   <script>

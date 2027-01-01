@@ -729,7 +729,7 @@ input[type="range"].channel-slider::-webkit-slider-thumb {
 
     <!-- HEX INPUT -->
     <div class="input-card">
-      <h3><i class="fas fa-hashtag" style="color:var(--accent)"></i> HEX</h3>
+      <h2><i class="fas fa-hashtag" style="color:var(--accent)"></i> HEX</h2>
       <div class="hex-row">
         <input type="color" id="colorPicker" value="#6366f1" oninput="fromColorPicker()" title="Visual color picker"/>
         <input type="text" id="hexInput" value="#6366F1" maxlength="9" placeholder="#RRGGBB" oninput="fromHex()" spellcheck="false"/>
@@ -862,7 +862,7 @@ input[type="range"].channel-slider::-webkit-slider-thumb {
         <label>Stop 3 (opt)</label>
         <input type="color" id="grad3" value="" oninput="updateGradient()" style="opacity:0.5"/>
       </div>
-      <button class="btn-action" onclick="addGradientStop()" style="align-self:flex-end"><i class="fas fa-plus"></i></button>
+      <button class="btn-action" onclick="addGradientStop()" style="align-self:flex-end" aria-label="Add gradient color stop"><i class="fas fa-plus"></i></button>
     </div>
     <div class="gradient-direction">
       <button class="dir-btn active" onclick="setGradDir(this,'to right')">→ Right</button>

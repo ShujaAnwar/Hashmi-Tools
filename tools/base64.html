@@ -248,7 +248,7 @@ textarea:focus{border-color:var(--accent-purple)}
 <nav class="navbar">
   <a href="../index.html" class="nav-brand"><i class="fas fa-tools"></i> HashmiTools</a>
   <ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="../trending.html">Tools</a></li></ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 <div class="page-wrapper">
@@ -266,7 +266,7 @@ textarea:focus{border-color:var(--accent-purple)}
   <div class="card">
     <div class="card-header">
       <div class="card-icon" style="background:rgba(99,102,241,.15);color:var(--accent-purple)"><i class="fas fa-exchange-alt"></i></div>
-      <h3>Encode / Decode</h3>
+      <h2>Encode / Decode</h2>
     </div>
     <div class="card-body">
       <div class="mode-tabs">
@@ -283,7 +283,7 @@ textarea:focus{border-color:var(--accent-purple)}
         <div class="stats-row" id="encStats"></div>
         <div style="display:flex;gap:.5rem;margin-top:.75rem">
           <button class="btn btn-primary" onclick="encode()" style="flex:1"><i class="fas fa-lock"></i> Encode to Base64</button>
-          <button class="btn btn-outline" onclick="document.getElementById('encInput').value='';document.getElementById('encOutput').value='';document.getElementById('encStats').innerHTML=''"><i class="fas fa-times"></i></button>
+          <button class="btn btn-outline" onclick="document.getElementById('encInput').value='';document.getElementById('encOutput').value='';document.getElementById('encStats').innerHTML=''" aria-label="Close"><i class="fas fa-times"></i></button>
         </div>
         <div class="output-header" style="margin-top:1rem">
           <span class="output-label">Base64 Output</span>
@@ -299,7 +299,7 @@ textarea:focus{border-color:var(--accent-purple)}
         <div class="error-msg" id="decError">Invalid Base64 string — check for extra characters or padding</div>
         <div style="display:flex;gap:.5rem;margin-top:.75rem">
           <button class="btn btn-primary" onclick="decode()" style="flex:1"><i class="fas fa-unlock"></i> Decode from Base64</button>
-          <button class="btn btn-outline" onclick="document.getElementById('decInput').value='';document.getElementById('decOutput').value='';document.getElementById('decError').classList.remove('show')"><i class="fas fa-times"></i></button>
+          <button class="btn btn-outline" onclick="document.getElementById('decInput').value='';document.getElementById('decOutput').value='';document.getElementById('decError').classList.remove('show')" aria-label="Close"><i class="fas fa-times"></i></button>
         </div>
         <div class="output-header" style="margin-top:1rem">
           <span class="output-label">Decoded Text</span>
@@ -321,7 +321,7 @@ textarea:focus{border-color:var(--accent-purple)}
           <span class="output-label">Base64 Output</span>
           <div style="display:flex;gap:.4rem">
             <button class="copy-btn" onclick="copyText('fileOutput')"><i class="fas fa-copy"></i> Copy</button>
-            <button class="copy-btn" onclick="downloadBase64()" style="background:rgba(16,185,129,.15);color:var(--accent-green)"><i class="fas fa-download"></i></button>
+            <button class="copy-btn" onclick="downloadBase64()" style="background:rgba(16,185,129,.15);color:var(--accent-green)" aria-label="Download output"><i class="fas fa-download"></i></button>
           </div>
         </div>
         <textarea id="fileOutput" placeholder="Base64 of your file will appear here..." readonly style="min-height:120px;background:rgba(16,185,129,.05);border-color:rgba(16,185,129,.2)"></textarea>

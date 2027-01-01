@@ -671,7 +671,7 @@
     <div class="search-modal">
       <div class="search-header">
         <input type="text" id="searchInput" placeholder="Search tools..." autocomplete="off" />
-        <button id="searchClose"><i class="fas fa-times"></i></button>
+        <button id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button>
       </div>
       <div id="searchResults" class="search-results"></div>
     </div>
@@ -727,7 +727,7 @@
 
       <!-- Backend connection banner (shown if backend unreachable) -->
       <div class="sm-backend-banner" id="backendBanner">
-        <h4>⚠️ Backend Server Required</h4>
+        <h2>⚠️ Backend Server Required</h2>
         <p>This tool requires a backend server running FFmpeg to process videos. The current
         backend URL (<code id="currentApiBase"></code>) is not reachable.<br />
         If you've deployed the backend to Railway/Render, enter the URL below and click Save:</p>
@@ -1058,7 +1058,7 @@
       </div>
       <div class="footer-links">
         <div class="footer-col">
-          <h4>Tools</h4>
+          <h3>Tools</h3>
           <a href="../tools/youtube-seo.html">YouTube SEO</a>
           <a href="../tools/pdf-merge.html">PDF Merge</a>
           <a href="../tools/qr-generator.html">QR Generator</a>

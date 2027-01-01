@@ -276,7 +276,7 @@ tbody td:first-child{text-align:left;color:var(--text-primary)}
     <li><a href="../index.html">Home</a></li>
     <li><a href="../trending.html">Tools</a></li>
   </ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 
@@ -303,7 +303,7 @@ tbody td:first-child{text-align:left;color:var(--text-primary)}
       <div class="card">
         <div class="card-header">
           <div class="card-icon" style="background:rgba(16,185,129,.15);color:var(--accent-green);font-size:.9rem"><i class="fas fa-home"></i></div>
-          <h3>Property & Loan Details</h3>
+          <h2>Property & Loan Details</h2>
           <select class="form-input" id="currency" onchange="updateSym()" style="margin-left:auto;width:100px;padding:.35rem .6rem;font-size:.8rem">
             <option value="$">USD $</option>
             <option value="₨">PKR ₨</option>

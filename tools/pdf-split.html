@@ -240,7 +240,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
     <li><a href="../index.html">Home</a></li>
     <li><a href="../trending.html">Tools</a></li>
   </ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 <div class="page-wrapper">
@@ -267,7 +267,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
   <div class="card">
     <div class="card-header">
       <div class="card-icon" style="background:rgba(239,68,68,.15);color:var(--accent-red)"><i class="fas fa-file-pdf"></i></div>
-      <h3>Upload PDF to Split</h3>
+      <h2>Upload PDF to Split</h2>
     </div>
     <div class="card-body">
       <div class="dropzone" id="dropzone" onclick="document.getElementById('pdfInput').click()" ondragover="dover(event)" ondragleave="dleave(event)" ondrop="ddrop(event)">
@@ -301,7 +301,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
             <div style="display:flex;gap:.5rem;margin-bottom:.5rem;align-items:center">
               <input type="text" class="form-input range-row" placeholder="e.g. 1-5 or 1,3,7 or 2-end" style="max-width:220px">
               <input type="text" class="form-input range-name" placeholder="Filename (optional)" style="max-width:180px">
-              <button class="btn btn-outline" onclick="this.closest('div').remove()" style="padding:.4rem .7rem;font-size:.8rem"><i class="fas fa-times"></i></button>
+              <button class="btn btn-outline" onclick="this.closest('div').remove()" style="padding:.4rem .7rem;font-size:.8rem" aria-label="Close"><i class="fas fa-times"></i></button>
             </div>
           </div>
           <button class="btn btn-outline" onclick="addRangeRow()" style="font-size:.82rem;margin-top:.25rem"><i class="fas fa-plus"></i> Add Range</button>
@@ -432,7 +432,7 @@ function addRangeRow(){
   div.innerHTML=`
     <input type="text" class="form-input range-row" placeholder="e.g. 1-5 or 1,3,7" style="max-width:220px">
     <input type="text" class="form-input range-name" placeholder="Filename (optional)" style="max-width:180px">
-    <button class="btn btn-outline" onclick="this.closest('div').remove()" style="padding:.4rem .7rem;font-size:.8rem"><i class="fas fa-times"></i></button>
+    <button class="btn btn-outline" onclick="this.closest('div').remove()" style="padding:.4rem .7rem;font-size:.8rem" aria-label="Close"><i class="fas fa-times"></i></button>
   `;
   rows.appendChild(div);
 }

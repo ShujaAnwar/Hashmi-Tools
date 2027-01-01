@@ -19,8 +19,8 @@
   --accent-emerald: #00b894;
   --accent-pink: #fd79a8;
   --accent-amber: #fdcb6e;
-  --gradient-main: linear-gradient(135deg, #6c63ff 0%, #a29bfe 100%);
-  --gradient-purple: linear-gradient(135deg, #6c63ff, #a855f7);
+  --gradient-main: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  --gradient-purple: linear-gradient(135deg, #4338ca, #6d28d9);
   --gradient-finance: linear-gradient(135deg, #0984e3, #74b9ff);
   --gradient-islamic: linear-gradient(135deg, #00b894, #55efc4);
   --gradient-dev: linear-gradient(135deg, #6c63ff, #a29bfe);
@@ -70,6 +70,7 @@ body {
 }
 
 a { text-decoration: none; color: inherit; transition: var(--transition); }
+p a:not(.btn):not(.pop-link):not(.ft-btn):not(.blog-read-btn):not(.nav-link):not(.footer-logo) { text-decoration: underline; text-underline-offset: 2px; }
 img { max-width: 100%; height: auto; display: block; }
 button { cursor: pointer; border: none; background: none; font-family: inherit; }
 ul { list-style: none; }

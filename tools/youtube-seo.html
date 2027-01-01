@@ -421,14 +421,14 @@
         <a href="../contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
-        <button class="nav-search-btn" id="navSearchBtn"><i class="fas fa-search"></i></button>
-        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-search-btn" id="navSearchBtn" aria-label="Search tools"><i class="fas fa-search"></i></button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search 50+ tools..." /><button class="search-close" id="searchClose"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
+  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search 50+ tools..." /><button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
 
   <!-- Hero -->
   <div class="yt-hero">
@@ -457,8 +457,8 @@
 
     <!-- How to use steps -->
     <div class="yt-howto">
-      <div class="yt-step"><div class="yt-step-num">1</div><div class="icon">📝</div><h4>Enter Video Topic</h4><p>Tell us what your video is about — topic, niche, and target audience.</p></div>
-      <div class="yt-step"><div class="yt-step-num">2</div><div class="icon">🎯</div><h4>Choose Type</h4><p>Select Title, Description or Tags — or generate all three at once.</p></div>
+      <div class="yt-step"><div class="yt-step-num">1</div><div class="icon">📝</div><h2>Enter Video Topic</h2><p>Tell us what your video is about — topic, niche, and target audience.</p></div>
+      <div class="yt-step"><div class="yt-step-num">2</div><div class="icon">🎯</div><h3>Choose Type</h3><p>Select Title, Description or Tags — or generate all three at once.</p></div>
       <div class="yt-step"><div class="yt-step-num">3</div><div class="icon">📋</div><h4>Copy & Paste</h4><p>Copy the optimized content directly into YouTube Studio and publish.</p></div>
       <div class="yt-step"><div class="yt-step-num">4</div><div class="icon">🚀</div><h4>Rank Higher</h4><p>Watch your video climb search rankings with properly optimized SEO.</p></div>
     </div>
@@ -554,7 +554,7 @@
         <div id="titleList"></div>
         <!-- SEO Analysis -->
         <div style="margin-top:20px;">
-          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">📊 SEO Analysis</h4>
+          <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">📊 SEO Analysis</h3>
           <div class="yt-score-card" id="titleScores"></div>
         </div>
         <!-- YouTube Preview -->
@@ -1121,7 +1121,7 @@
             ${i === 0 ? '<span class="yt-title-chip chip-power">⭐ Top Pick</span>' : ''}
           </div>
         </div>
-        <button class="yt-copy-btn" onclick="event.stopPropagation();copyText('${title.replace(/'/g,"\\'")}',this)"><i class="fas fa-copy"></i></button>
+        <button class="yt-copy-btn" onclick="event.stopPropagation();copyText('${title.replace(/'/g,"\\'")}',this)" aria-label="Copy to clipboard"><i class="fas fa-copy"></i></button>
       </div>`;
     }).join('');
 

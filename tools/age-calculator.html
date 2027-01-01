@@ -205,14 +205,14 @@
         <a href="../blog.html" class="nav-link">Blog</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
-        <button class="nav-search-btn" id="navSearchBtn"><i class="fas fa-search"></i></button>
-        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-search-btn" id="navSearchBtn" aria-label="Search tools"><i class="fas fa-search"></i></button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search..." /><button class="search-close" id="searchClose"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
+  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search..." /><button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
 
   <section class="tool-page-header">
     <div class="container">
@@ -315,7 +315,7 @@
           </div>
 
           <div class="faq-section">
-            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h3>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h2>
             <div class="faq-item"><div class="faq-question">How accurate is this age calculator? <span class="faq-icon">+</span></div><div class="faq-answer">Our age calculator is highly accurate, accounting for leap years and the exact number of days in each month. It calculates the exact years, months, and days between two dates.</div></div>
             <div class="faq-item"><div class="faq-question">Can I calculate age on a specific past or future date? <span class="faq-icon">+</span></div><div class="faq-answer">Yes! Use the "Calculate Age As Of" field to calculate age on any date — past, present, or future. This is useful for legal age verification or historical calculations.</div></div>
           </div>
@@ -477,7 +477,7 @@
     </article>
   </section>
   <footer class="footer"><div class="footer-bottom"><div class="container"><div class="footer-bottom-content"><p>© 2026 <strong>HashmiTools.com</strong></p></div></div></div></footer>
-  <button class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></button>
+  <button class="scroll-top" id="scrollTop" aria-label="Scroll to top"><i class="fas fa-arrow-up"></i></button>
 
   <script src="../js/main.js"></script>
   <script>

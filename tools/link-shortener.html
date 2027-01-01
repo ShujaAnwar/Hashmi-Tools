@@ -709,9 +709,9 @@
         <a href="../contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
-        <button class="nav-search-btn" id="navSearchBtn"><i class="fas fa-search"></i></button>
-        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-search-btn" id="navSearchBtn" aria-label="Search tools"><i class="fas fa-search"></i></button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -722,7 +722,7 @@
       <div class="search-box">
         <i class="fas fa-search search-icon"></i>
         <input type="text" id="searchInput" placeholder="Search 50+ tools…" />
-        <button class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
+        <button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button>
       </div>
       <div id="searchResults"></div>
     </div>
@@ -790,7 +790,7 @@
 
       <div class="ls-shortlink-row">
         <span class="ls-provider-badge" id="providerBadge">TinyURL</span>
-        <a id="resultShortLink" class="ls-short-link" href="#" target="_blank" rel="noopener"></a>
+        <a id="resultShortLink" class="ls-short-link" href="#" target="_blank" rel="noopener" aria-label="Open shortened link"></a>
         <button class="ls-action-btn primary" id="copyBtn" onclick="copyShortLink()">
           <i class="fas fa-copy"></i> Copy
         </button>
@@ -832,11 +832,11 @@
     <!-- ══ HISTORY ══ -->
     <div class="ls-history" id="historySection">
       <div class="ls-history-head">
-        <h3>
+        <h2>
           <i class="fas fa-history" style="color:#4f46e5;" aria-hidden="true"></i>
           Link History
           <span id="historyCount" style="font-size:0.78rem;color:var(--text-muted);font-weight:400;"></span>
-        </h3>
+        </h2>
         <button class="ls-clear-btn" onclick="clearAllLinks()">
           <i class="fas fa-trash-alt"></i> Clear All
         </button>
@@ -854,7 +854,7 @@
       <div class="ls-features">
         <div class="ls-feat">
           <div class="feat-icon">⚡</div>
-          <h4>Instant Shortening</h4>
+          <h3>Instant Shortening</h3>
           <p>Paste any URL and get a short link in under 2 seconds — no waiting, no loading screens.</p>
         </div>
         <div class="ls-feat">

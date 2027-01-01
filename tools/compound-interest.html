@@ -254,7 +254,7 @@ tbody td:first-child{text-align:left;color:var(--text-primary);font-weight:500}
 <nav class="navbar">
   <a href="../index.html" class="nav-brand"><i class="fas fa-tools"></i> HashmiTools</a>
   <ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="../trending.html">Tools</a></li></ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 
@@ -274,7 +274,7 @@ tbody td:first-child{text-align:left;color:var(--text-primary);font-weight:500}
 
   <div class="grid-2">
     <div class="card">
-      <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,.15);color:var(--accent-green)"><i class="fas fa-sliders-h"></i></div><h3>Inputs</h3>
+      <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,.15);color:var(--accent-green)"><i class="fas fa-sliders-h"></i></div><h2>Inputs</h2>
         <select class="form-input" id="sym" onchange="calc()" style="margin-left:auto;width:90px;padding:.35rem .6rem;font-size:.8rem">
           <option value="$">USD $</option><option value="₨">PKR ₨</option><option value="£">GBP £</option><option value="€">EUR €</option>
         </select>

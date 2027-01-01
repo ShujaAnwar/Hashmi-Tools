@@ -205,14 +205,14 @@
         <a href="../blog.html" class="nav-link">Blog</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
-        <button class="nav-search-btn" id="navSearchBtn"><i class="fas fa-search"></i></button>
-        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-search-btn" id="navSearchBtn" aria-label="Search tools"><i class="fas fa-search"></i></button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search tools..." /><button class="search-close" id="searchClose"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
+  <div class="search-overlay" id="searchOverlay"><div class="search-container"><div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="searchInput" placeholder="Search tools..." /><button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times"></i></button></div><div id="searchResults"></div></div></div>
 
   <section class="tool-page-header">
     <div class="container">
@@ -332,7 +332,7 @@
 
           <!-- FAQ -->
           <div class="faq-section">
-            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h3>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:16px;">FAQ</h2>
             <div class="faq-item"><div class="faq-question">Which calculation method is correct? <span class="faq-icon">+</span></div><div class="faq-answer">For Pakistan, the University of Islamic Sciences Karachi method is most widely followed. For North America, use ISNA. For Saudi Arabia, use Umm Al-Qura. Different schools of thought have slightly different Fajr/Isha angles.</div></div>
             <div class="faq-item"><div class="faq-question">What is the difference between Hanafi and Shafi'i Asr? <span class="faq-icon">+</span></div><div class="faq-answer">Hanafi Asr starts when the shadow of an object is twice its length (plus the shadow at noon). Shafi'i Asr starts when the shadow equals the length of the object. Hanafi Asr is typically 1-1.5 hours later than Shafi'i Asr.</div></div>
           </div>
@@ -494,7 +494,7 @@
     </article>
   </section>
   <footer class="footer"><div class="footer-bottom"><div class="container"><div class="footer-bottom-content"><p>© 2026 <strong>HashmiTools.com</strong></p></div></div></div></footer>
-  <button class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></button>
+  <button class="scroll-top" id="scrollTop" aria-label="Scroll to top"><i class="fas fa-arrow-up"></i></button>
 
   <script src="../js/main.js"></script>
   <script>

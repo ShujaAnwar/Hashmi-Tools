@@ -480,7 +480,7 @@
 <!-- API Key Modal -->
 <div class="cv-modal-overlay" id="apiModal">
   <div class="cv-modal">
-    <h3>🤖 AI Features — Free &amp; No Key Needed</h3>
+    <h2>🤖 AI Features — Free &amp; No Key Needed</h2>
     <p>AI suggestions (improve bullets, suggest skills, score ATS) use <strong>Pollinations AI</strong> — completely free with no API key or account required.</p>
     <div class="cv-modal-btns">
       <button class="cv-modal-save" onclick="closeModal()">Got it, let's go!</button>
@@ -512,7 +512,7 @@
       <div class="cv-tpl-card selected" id="tpl-modern" onclick="selectTemplate('modern')">
         <div class="cv-tpl-preview tpl-modern">📄</div>
         <div class="cv-tpl-label">
-          <h4>Modern Minimal</h4>
+          <h3>Modern Minimal</h3>
           <p>Clean whitespace, blue accents, single column</p>
         </div>
         <div class="cv-tpl-selected-check"><i class="fas fa-check"></i></div>
@@ -948,7 +948,7 @@ function addExp(data={}) {
   const div = document.createElement('div');
   div.className = 'cv-repeat-item'; div.id = `expItem${idx}`;
   div.innerHTML = `
-    <button class="cv-remove-btn" onclick="removeItem('expItem${idx}','expItems',${idx})"><i class="fas fa-trash"></i></button>
+    <button class="cv-remove-btn" onclick="removeItem('expItem${idx}','expItems',${idx})" aria-label="Delete"><i class="fas fa-trash"></i></button>
     <div class="cv-row2">
       <div class="cv-field"><label>Job Title</label><input placeholder="Software Engineer" value="${escAttr(data.title||'')}" oninput="saveExp(${idx},this,'title');updatePreview()" /></div>
       <div class="cv-field"><label>Company</label><input placeholder="Google Inc." value="${escAttr(data.company||'')}" oninput="saveExp(${idx},this,'company');updatePreview()" /></div>
@@ -975,7 +975,7 @@ function addEdu(data={}) {
   const div = document.createElement('div');
   div.className = 'cv-repeat-item'; div.id = `eduItem${idx}`;
   div.innerHTML = `
-    <button class="cv-remove-btn" onclick="removeItem('eduItem${idx}','eduItems',${idx})"><i class="fas fa-trash"></i></button>
+    <button class="cv-remove-btn" onclick="removeItem('eduItem${idx}','eduItems',${idx})" aria-label="Delete"><i class="fas fa-trash"></i></button>
     <div class="cv-row2">
       <div class="cv-field"><label>Degree</label><input placeholder="BS Computer Science" value="${escAttr(data.degree||'')}" oninput="saveEdu(${idx},this,'degree');updatePreview()" /></div>
       <div class="cv-field"><label>Institution</label><input placeholder="FAST-NUCES" value="${escAttr(data.inst||'')}" oninput="saveEdu(${idx},this,'inst');updatePreview()" /></div>
@@ -996,7 +996,7 @@ function addCert(data={}) {
   const div = document.createElement('div');
   div.className = 'cv-repeat-item'; div.id = `certItem${idx}`;
   div.innerHTML = `
-    <button class="cv-remove-btn" onclick="removeItem('certItem${idx}','certItems',${idx})"><i class="fas fa-trash"></i></button>
+    <button class="cv-remove-btn" onclick="removeItem('certItem${idx}','certItems',${idx})" aria-label="Delete"><i class="fas fa-trash"></i></button>
     <div class="cv-row3">
       <div class="cv-field"><label>Certification</label><input placeholder="AWS Solutions Architect" value="${escAttr(data.name||'')}" oninput="saveCert(${idx},this,'name');updatePreview()" /></div>
       <div class="cv-field"><label>Issuer</label><input placeholder="Amazon Web Services" value="${escAttr(data.issuer||'')}" oninput="saveCert(${idx},this,'issuer');updatePreview()" /></div>
@@ -1013,7 +1013,7 @@ function addProject(data={}) {
   const div = document.createElement('div');
   div.className = 'cv-repeat-item'; div.id = `projItem${idx}`;
   div.innerHTML = `
-    <button class="cv-remove-btn" onclick="removeItem('projItem${idx}','projectItems',${idx})"><i class="fas fa-trash"></i></button>
+    <button class="cv-remove-btn" onclick="removeItem('projItem${idx}','projectItems',${idx})" aria-label="Delete"><i class="fas fa-trash"></i></button>
     <div class="cv-row2">
       <div class="cv-field"><label>Project Title</label><input placeholder="E-Commerce Platform" value="${escAttr(data.title||'')}" oninput="saveProj(${idx},this,'title');updatePreview()" /></div>
       <div class="cv-field"><label>Link</label><input placeholder="github.com/you/project" value="${escAttr(data.link||'')}" oninput="saveProj(${idx},this,'link');updatePreview()" /></div>
@@ -1031,7 +1031,7 @@ function addLang(data={}) {
   const div = document.createElement('div');
   div.className = 'cv-repeat-item'; div.id = `langItem${idx}`;
   div.innerHTML = `
-    <button class="cv-remove-btn" onclick="removeItem('langItem${idx}','langItems',${idx})"><i class="fas fa-trash"></i></button>
+    <button class="cv-remove-btn" onclick="removeItem('langItem${idx}','langItems',${idx})" aria-label="Delete"><i class="fas fa-trash"></i></button>
     <div class="cv-row2">
       <div class="cv-field"><label>Language</label><input placeholder="Arabic" value="${escAttr(data.lang||'')}" oninput="saveLang(${idx},this,'lang');updatePreview()" /></div>
       <div class="cv-field"><label>Proficiency</label>

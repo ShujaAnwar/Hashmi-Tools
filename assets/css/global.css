@@ -53,13 +53,13 @@
   --shadow-glow: 0 0 30px rgba(108,99,255,0.2);
 
   /* Gradients */
-  --gradient-main: linear-gradient(135deg, #6c63ff 0%, #a29bfe 100%);
-  --gradient-blue: linear-gradient(135deg, #0984e3, #74b9ff);
-  --gradient-green: linear-gradient(135deg, #00b894, #55efc4);
-  --gradient-orange: linear-gradient(135deg, #fd7272, #fdcb6e);
-  --gradient-pink: linear-gradient(135deg, #fd79a8, #e84393);
-  --gradient-purple: linear-gradient(135deg, #6c63ff, #a855f7);
-  --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-main: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  --gradient-blue: linear-gradient(135deg, #0369a1, #0284c7);
+  --gradient-green: linear-gradient(135deg, #047857, #059669);
+  --gradient-orange: linear-gradient(135deg, #c2410c, #b45309);
+  --gradient-pink: linear-gradient(135deg, #be185d, #9d174d);
+  --gradient-purple: linear-gradient(135deg, #4338ca, #6d28d9);
+  --gradient-hero: linear-gradient(135deg, #4338ca 0%, #5b21b6 100%);
 
   /* Layout */
   --radius-sm: 6px;

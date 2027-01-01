@@ -372,14 +372,14 @@ select.form-input{cursor:pointer}
     <li><a href="../index.html">Home</a></li>
     <li><a href="../trending.html">Tools</a></li>
   </ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 <div class="page-wrapper">
   <nav class="breadcrumb">
     <a href="../index.html">Home</a>
     <i class="fas fa-chevron-right" style="font-size:.7rem"></i>
-    <a href="../trending.html">Image Tools</a>
+    <a href="../trending.html">Trending Tools</a>
     <i class="fas fa-chevron-right" style="font-size:.7rem"></i>
     <span>Image Compressor</span>
   </nav>
@@ -396,7 +396,7 @@ select.form-input{cursor:pointer}
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
         <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="handleFiles(this.files)">
         <i class="fas fa-cloud-upload-alt"></i>
-        <h3>Drop images here or click to upload</h3>
+        <h2>Drop images here or click to upload</h2>
         <p>Supports JPEG, PNG, WebP, GIF • Multiple files allowed • Max 20MB each</p>
       </div>
     </div>
@@ -429,7 +429,7 @@ select.form-input{cursor:pointer}
     <button class="btn btn-primary" onclick="compressAll()" id="compressBtn" style="align-self:flex-end">
       <i class="fas fa-compress-arrows-alt"></i> Compress All
     </button>
-    <button class="btn btn-outline" onclick="clearAll()" style="align-self:flex-end"><i class="fas fa-trash"></i></button>
+    <button class="btn btn-outline" onclick="clearAll()" style="align-self:flex-end" aria-label="Clear input"><i class="fas fa-trash"></i></button>
   </div>
 
   <!-- File Queue -->

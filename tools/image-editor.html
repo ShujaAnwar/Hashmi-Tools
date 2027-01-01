@@ -595,7 +595,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <a href="../index.html" class="nav-logo">⚡ Hashmi<span class="acc">Tools</span></a>
   <div class="nav-right">
     <a href="../index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Home</a>
-    <button class="theme-btn" data-theme-toggle><i class="fas fa-moon"></i></button>
+    <button class="theme-btn" data-theme-toggle aria-label="Toggle color theme"><i class="fas fa-moon"></i></button>
   </div>
 </nav>
 
@@ -922,8 +922,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- BOTTOM BAR -->
   <div class="bottom-bar">
     <button class="bb-btn bb-primary" onclick="triggerImageUpload()"><i class="fas fa-upload"></i> Open</button>
-    <button class="bb-btn bb-secondary" id="bbUndo" onclick="doUndo()" disabled><i class="fas fa-undo"></i></button>
-    <button class="bb-btn bb-secondary" id="bbRedo" onclick="doRedo()" disabled><i class="fas fa-redo"></i></button>
+    <button class="bb-btn bb-secondary" id="bbUndo" onclick="doUndo()" disabled aria-label="Rotate or reset"><i class="fas fa-undo"></i></button>
+    <button class="bb-btn bb-secondary" id="bbRedo" onclick="doRedo()" disabled aria-label="Rotate or reset"><i class="fas fa-redo"></i></button>
     <button class="bb-btn bb-secondary" id="bbReset" onclick="resetFilters()" disabled><i class="fas fa-sync"></i> Reset</button>
     <div class="bb-status" id="bbStatus">No image loaded</div>
     <button class="bb-btn bb-primary" onclick="downloadAs('jpg')" id="bbDownload" disabled><i class="fas fa-download"></i> Download</button>

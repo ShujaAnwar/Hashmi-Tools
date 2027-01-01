@@ -345,14 +345,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
     <li><a href="../index.html">Home</a></li>
     <li><a href="../trending.html">Tools</a></li>
   </ul>
-  <button class="btn btn-outline" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+  <button class="btn btn-outline" onclick="toggleTheme()" aria-label="Toggle color theme"><i class="fas fa-moon" id="themeIcon"></i></button>
 </nav>
 
 <div class="page-wrapper">
   <nav class="breadcrumb">
     <a href="../index.html">Home</a>
     <i class="fas fa-chevron-right" style="font-size:.7rem"></i>
-    <a href="../trending.html">PDF Tools</a>
+    <a href="../trending.html">Trending Tools</a>
     <i class="fas fa-chevron-right" style="font-size:.7rem"></i>
     <span>PDF Merge</span>
   </nav>
@@ -374,7 +374,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--tex
   <div class="card">
     <div class="card-header">
       <div class="card-icon" style="background:rgba(239,68,68,.15);color:var(--accent-red)"><i class="fas fa-file-pdf"></i></div>
-      <h3>Upload PDF Files</h3>
+      <h2>Upload PDF Files</h2>
       <span style="margin-left:auto;font-size:.82rem;color:var(--text-muted)" id="fileCount">0 files added</span>
     </div>
     <div class="card-body">
@@ -497,7 +497,7 @@ function renderFileList(){
         <span>Pages:</span>
         <input type="text" class="page-range-input" id="range_${f.idx}" value="all" placeholder="e.g. 1-3,5" title="Page range: 'all' or '1-3,5,7-9'">
       </div>
-      <button class="remove-btn" onclick="removeFile(${f.idx})"><i class="fas fa-times"></i></button>
+      <button class="remove-btn" onclick="removeFile(${f.idx})" aria-label="Close"><i class="fas fa-times"></i></button>
     `;
     // Drag events
     item.addEventListener('dragstart',dragStart);

@@ -26,12 +26,12 @@
   var DEFAULT_ACCENT = 'purple';
 
   var ACCENTS = {
-    purple: { name: 'Default Purple', h: '248',  s: '83%', primary: '#6366f1', dark: '#4f46e5'  },
-    blue:   { name: 'Ocean Blue',     h: '211',  s: '85%', primary: '#0ea5e9', dark: '#0284c7'  },
-    orange: { name: 'Sunset Orange',  h: '25',   s: '95%', primary: '#f97316', dark: '#ea6c08'  },
-    green:  { name: 'Forest Green',   h: '141',  s: '69%', primary: '#22c55e', dark: '#16a34a'  },
-    pink:   { name: 'Berry Pink',     h: '330',  s: '81%', primary: '#ec4899', dark: '#db2777'  },
-    yellow: { name: 'Golden Yellow',  h: '43',   s: '96%', primary: '#eab308', dark: '#ca8a04'  },
+    purple: { name: 'Default Purple', h: '248',  s: '83%', primary: '#4f46e5', dark: '#4338ca', darkText: '#a5b4fc' },
+    blue:   { name: 'Ocean Blue',     h: '211',  s: '85%', primary: '#0369a1', dark: '#075985', darkText: '#7dd3fc' },
+    orange: { name: 'Sunset Orange',  h: '25',   s: '95%', primary: '#c2410c', dark: '#9a3412', darkText: '#fdba74' },
+    green:  { name: 'Forest Green',   h: '141',  s: '69%', primary: '#15803d', dark: '#166534', darkText: '#86efac' },
+    pink:   { name: 'Berry Pink',     h: '330',  s: '81%', primary: '#be185d', dark: '#9d174d', darkText: '#f9a8d4' },
+    yellow: { name: 'Golden Yellow',  h: '43',   s: '96%', primary: '#a16207', dark: '#854d0e', darkText: '#fde047' },
   };
 
   /* ─── STORAGE ────────────────────────────────────────────────── */
@@ -68,27 +68,27 @@
       var head = document.head || document.getElementsByTagName('head')[0];
       head.insertBefore(el, head.firstChild);
     }
-    // Light mode accent vars
+    // Light mode accent vars (AA >= 4.5:1 against white & #eef2ff)
     var lv = [
       '--accent:' + ac.primary,
       '--accent-primary:' + ac.primary,
       '--accent-hover:' + ac.dark,
       '--accent-rgb:' + hexToRgb(ac.primary),
-      '--gradient-main:linear-gradient(135deg,' + ac.primary + ',' + ac.dark + ')',
-      '--accent-purple:' + ac.primary,   // alias used by older pages
-      '--accent-cyan:' + ac.primary,
-      '--accent-blue:' + ac.primary,
-    ].join(';');
-    // Dark mode accent — slightly brighter
-    var dv = [
-      '--accent:' + ac.primary,
-      '--accent-primary:' + ac.primary,
-      '--accent-hover:' + ac.dark,
-      '--accent-rgb:' + hexToRgb(ac.primary),
-      '--gradient-main:linear-gradient(135deg,' + ac.primary + ',' + ac.dark + ')',
+      '--gradient-main:linear-gradient(135deg,' + ac.dark + ',' + ac.primary + ')',
       '--accent-purple:' + ac.primary,
       '--accent-cyan:' + ac.primary,
       '--accent-blue:' + ac.primary,
+    ].join(';');
+    // Dark mode accent — brighter for text/links while buttons remain dark-enough for white text
+    var dv = [
+      '--accent:' + ac.darkText,
+      '--accent-primary:' + ac.primary,
+      '--accent-hover:' + ac.dark,
+      '--accent-rgb:' + hexToRgb(ac.primary),
+      '--gradient-main:linear-gradient(135deg,' + ac.dark + ',' + ac.primary + ')',
+      '--accent-purple:' + ac.darkText,
+      '--accent-cyan:' + ac.darkText,
+      '--accent-blue:' + ac.darkText,
     ].join(';');
 
     el.textContent =

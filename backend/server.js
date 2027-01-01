@@ -25,6 +25,7 @@ const cors        = require('cors');
 const multer      = require('multer');
 const path        = require('path');
 const fs          = require('fs');
+const zlib        = require('zlib');
 const { v4: uuidv4 } = require('uuid');
 const rateLimit   = require('express-rate-limit');
 const archiver    = require('archiver');
@@ -70,6 +71,66 @@ app.options('*', cors({ origin: true }));
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Built-in gzip compression for HTML/CSS/JS/JSON/XML/TXT/SVG/YAML
+const COMPRESSIBLE_RE = /^(text\/|application\/(javascript|json|xml|yaml|x-yaml)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const accept = req.headers['accept-encoding'] || '';
+  if (!accept.includes('gzip')) return next();
+
+  const origSend = res.send.bind(res);
+  res.send = (body) => {
+    const ct = String(res.getHeader('Content-Type') || '');
+    if (body && !res.getHeader('Content-Encoding') && COMPRESSIBLE_RE.test(ct)) {
+      const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+      if (buf.length > 1024) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.removeHeader('Content-Length');
+        return origSend(zlib.gzipSync(buf));
+      }
+    }
+    return origSend(body);
+  };
+
+  // Also compress static files read via sendFile/static
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  if (/\.(html|css|js|json|xml|txt|svg|yaml|yml)$/i.test(req.path) || req.path === '/' || !path.extname(req.path)) {
+    const chunks = [];
+    let shouldGzip = null;
+    const decide = () => {
+      if (shouldGzip !== null) return shouldGzip;
+      const ct = String(res.getHeader('Content-Type') || '');
+      const enc = res.getHeader('Content-Encoding');
+      shouldGzip = !enc && res.statusCode === 200 && COMPRESSIBLE_RE.test(ct);
+      return shouldGzip;
+    };
+    res.write = (chunk, encoding, cb) => {
+      if (!decide()) return origWrite(chunk, encoding, cb);
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+      if (typeof cb === 'function') cb();
+      return true;
+    };
+    res.end = (chunk, encoding, cb) => {
+      if (chunk !== undefined && chunk !== null) {
+        if (!decide()) return origEnd(chunk, encoding, cb);
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+      }
+      if (!decide()) return origEnd(chunk, encoding, cb);
+      const raw = Buffer.concat(chunks);
+      if (raw.length > 1024 && !res.headersSent) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.removeHeader('Content-Length');
+        return origEnd(zlib.gzipSync(raw), undefined, cb);
+      }
+      return origEnd(raw, undefined, cb);
+    };
+  }
+  next();
+});
 
 // Rate limiting — generous for polling but stricter for uploads/processing
 const uploadLimiter = rateLimit({
@@ -445,12 +506,27 @@ app.post('/api/indexnow/ping', indexNowLimiter, async (req, res) => {
   }
 });
 
-// ─── Static site (HashmiTools frontend) ──────────────────────────────────────
+// ─── Agent Discovery (/.well-known/* — must precede dotfiles:'ignore') ──────
 const SITE_ROOT = path.join(__dirname, '..');
+app.get('/.well-known/ai-plugin.json', (req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=UTF-8');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(path.join(SITE_ROOT, '.well-known', 'ai-plugin.json'));
+});
+app.get('/.well-known/openapi.yaml', (req, res) => {
+  res.setHeader('Content-Type', 'text/yaml; charset=UTF-8');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(path.join(SITE_ROOT, '.well-known', 'openapi.yaml'));
+});
+
+// ─── Static site (HashmiTools frontend) ──────────────────────────────────────
 const BLOCKED_STATIC_PATHS = /^\/(backend|node_modules|scripts|\.env|\.git|package(-lock)?\.json|metadata\.json)/i;
 app.use((req, res, next) => {
   if (BLOCKED_STATIC_PATHS.test(req.path)) {
     return res.status(404).send('Not found');
+  }
+  if (req.path === '/' || req.path === '/index.html') {
+    res.setHeader('Link', '<https://www.hashmitools.com/llms.txt>; rel="alternate"; type="text/plain"');
   }
   next();
 });

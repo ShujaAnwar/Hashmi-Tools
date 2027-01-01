@@ -63,9 +63,10 @@ function initHamburger() {
   if (!hamburger || !navLinks) return;
 
   hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('open');
+    const isOpen = navLinks.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     const spans = hamburger.querySelectorAll('span');
-    if (navLinks.classList.contains('open')) {
+    if (isOpen) {
       spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
       spans[1].style.opacity = '0';
       spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
@@ -80,6 +81,7 @@ function initHamburger() {
   document.addEventListener('click', (e) => {
     if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
       navLinks.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
     }
   });
 }
@@ -178,6 +180,7 @@ function initSearch() {
 
   navSearchBtn.addEventListener('click', () => {
     searchOverlay.classList.add('active');
+    searchOverlay.setAttribute('aria-hidden', 'false');
     setTimeout(() => searchInput && searchInput.focus(), 100);
   });
 
@@ -262,7 +265,7 @@ function intelligentSearch(q, limit = 8) {
 function highlightMatch(text, q) {
   if (!q) return text;
   const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
-  return text.replace(regex, '<mark style="background:var(--accent,#6366f1);color:#fff;border-radius:3px;padding:0 2px;">$1</mark>');
+  return text.replace(regex, '<mark style="background:var(--accent,#4f46e5);color:#fff;border-radius:3px;padding:0 2px;">$1</mark>');
 }
 
 function renderSearchCategories() {
@@ -274,7 +277,7 @@ function renderSearchCategories() {
       return `<div style="padding:4px 0;">
         <div style="padding:6px 16px;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">${catIcons[c]||'🔧'} ${c} <span style="color:var(--text-muted);font-weight:400;">(${tools.length})</span></div>
         ${tools.slice(0,3).map(t=>`<a href="${t.url}" class="search-result-item" style="display:flex;align-items:center;gap:10px;padding:8px 24px;text-decoration:none;color:var(--text-primary);transition:background 0.15s;font-size:0.85rem;"><span>${t.icon}</span> ${t.name}</a>`).join('')}
-        ${tools.length > 3 ? `<div style="padding:4px 24px;font-size:0.75rem;color:var(--accent,#6366f1);cursor:pointer;" onclick="document.getElementById('searchInput').value='${c.toLowerCase()}';document.getElementById('searchInput').dispatchEvent(new Event('input'))">+${tools.length-3} more ${c} tools →</div>` : ''}
+        ${tools.length > 3 ? `<div style="padding:4px 24px;font-size:0.75rem;color:var(--accent,#4f46e5);cursor:pointer;" onclick="document.getElementById('searchInput').value='${c.toLowerCase()}';document.getElementById('searchInput').dispatchEvent(new Event('input'))">+${tools.length-3} more ${c} tools →</div>` : ''}
       </div>`;
     }).join('<hr style="margin:0;border:none;border-top:1px solid var(--border-color);">')
     + `<div style="padding:10px 16px;font-size:0.72rem;color:var(--text-muted);text-align:center;">⌨️ Type to search all ${toolsData.length} tools • Press <kbd style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:4px;padding:1px 4px;font-size:0.68rem;">Esc</kbd> to close</div>`;
@@ -284,7 +287,10 @@ function closeSearch() {
   const overlay = document.getElementById('searchOverlay');
   const input = document.getElementById('searchInput');
   const results = document.getElementById('searchResults');
-  if (overlay) overlay.classList.remove('active');
+  if (overlay) {
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
   if (input) input.value = '';
   if (results) results.innerHTML = '';
 }

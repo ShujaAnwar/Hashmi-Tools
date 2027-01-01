@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: HashmiTools Public Utility Endpoints
+  description: Discovery manifest for HashmiTools.com free browser-based tools, programmatic SEO pages, sitemap, and public API health status.
+  version: "1.0.0"
+servers:
+  - url: https://www.hashmitools.com
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Check HashmiTools server status
+      responses:
+        "200":
+          description: Service health status JSON
+  /sitemap.xml:
+    get:
+      operationId: getSitemap
+      summary: Retrieve the canonical XML sitemap of all HashmiTools pages
+      responses:
+        "200":
+          description: XML sitemap document
+  /llms.txt:
+    get:
+      operationId: getLlmsTxt
+      summary: Retrieve the concise Markdown directory of HashmiTools for LLMs and AI agents
+      responses:
+        "200":
+          description: Markdown directory following llmstxt.org format

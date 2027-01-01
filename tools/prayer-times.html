@@ -501,7 +501,7 @@
   // ── City database ──────────────────────────────────────────────────────────
   const CITIES = {
     PK: [['Karachi',24.86,67.01],['Lahore',31.56,74.34],['Islamabad',33.72,73.04],['Rawalpindi',33.60,73.04],['Faisalabad',31.42,73.08],['Multan',30.20,71.48],['Peshawar',34.01,71.57],['Quetta',30.19,67.00],['Hyderabad',25.39,68.37],['Sialkot',32.49,74.53],['Gujranwala',32.16,74.19],['Bahawalpur',29.39,71.68],['Sargodha',32.08,72.67],['Sukkur',27.70,68.86],['Larkana',27.56,68.21]],
-    SA: [['Makkah',21.39,39.86],['Madinah',24.47,39.60],['Riyadh',24.69,46.72],['Jeddah',21.54,39.17],['Dammam',26.44,50.10],['Mecca',21.42,39.83]],
+    SA: [['Makkah',21.39,39.86],['Madinah',24.47,39.60],['Riyadh',24.69,46.72],['Jeddah',21.54,39.17],['Dammam',26.44,50.10]],
     AE: [['Dubai',25.20,55.27],['Abu Dhabi',24.47,54.37],['Sharjah',25.34,55.39],['Ajman',25.41,55.44]],
     US: [['New York',40.71,-74.00],['Los Angeles',34.05,-118.24],['Chicago',41.85,-87.65],['Houston',29.76,-95.37],['Dallas',32.78,-96.80]],
     GB: [['London',51.51,-0.13],['Birmingham',52.48,-1.90],['Manchester',53.48,-2.24],['Bradford',53.80,-1.75]],
@@ -568,7 +568,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.code !== 200) throw new Error(data.status || 'API error');
-      renderPrayerTimes(data.data.timings, cityName, country, today);
+      renderPrayerTimes(data.data.timings, cityName, country, today, data.data.meta?.timezone);
       calcQibla(lat, lng);
     } catch(err) {
       document.getElementById('prayerCards').innerHTML = `
@@ -583,26 +583,48 @@
     }
   }
 
-  function renderPrayerTimes(timings, cityName, country, today) {
+  function getNowInZone(tz) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour12: false,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).formatToParts(new Date());
+      const m = {};
+      parts.forEach(p => { if (p.type !== 'literal') m[p.type] = Number(p.value); });
+      const hour = m.hour === 24 ? 0 : m.hour;
+      return { hour, minute: m.minute, second: m.second, secondsOfDay: hour * 3600 + m.minute * 60 + m.second };
+    } catch (e) {
+      const d = new Date();
+      return { hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds(), secondsOfDay: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+    }
+  }
+
+  function renderPrayerTimes(timings, cityName, country, today, timeZone) {
     // timings from Aladhan are in HH:MM format (local time of the requested city)
     const prayers = [
-      { name: 'Fajr',    arabic: 'فجر',  icon: '🌙', time: timings.Fajr },
-      { name: 'Sunrise', arabic: 'طلوع', icon: '🌅', time: timings.Sunrise, isSunrise: true },
-      { name: 'Dhuhr',   arabic: 'ظہر',  icon: '☀️', time: timings.Dhuhr },
-      { name: 'Asr',     arabic: 'عصر',  icon: '🌤️', time: timings.Asr },
-      { name: 'Maghrib', arabic: 'مغرب', icon: '🌇', time: timings.Maghrib },
-      { name: 'Isha',    arabic: 'عشاء', icon: '🌙', time: timings.Isha },
+      { name: 'Fajr',    arabic: 'فجر',  icon: '🌙', time: timings.Fajr.split(' ')[0] },
+      { name: 'Sunrise', arabic: 'طلوع', icon: '🌅', time: timings.Sunrise.split(' ')[0], isSunrise: true },
+      { name: 'Dhuhr',   arabic: 'ظہر',  icon: '☀️', time: timings.Dhuhr.split(' ')[0] },
+      { name: 'Asr',     arabic: 'عصر',  icon: '🌤️', time: timings.Asr.split(' ')[0] },
+      { name: 'Maghrib', arabic: 'مغرب', icon: '🌇', time: timings.Maghrib.split(' ')[0] },
+      { name: 'Isha',    arabic: 'عشاء', icon: '🌙', time: timings.Isha.split(' ')[0] },
     ];
 
-    document.getElementById('locationDisplay').textContent = `${cityName}, ${country}`;
+    const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    document.getElementById('locationDisplay').textContent = country ? `${cityName}, ${country}` : cityName;
     document.getElementById('prayerDate').textContent = today.toLocaleDateString('en-US', {
-      weekday:'long', year:'numeric', month:'long', day:'numeric'
-    });
+      weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone: tz
+    }) + (timeZone ? ` (${timeZone})` : '');
 
-    // Find next prayer using current local time HH:MM
-    const nowH = today.getHours();
-    const nowM = today.getMinutes();
-    const nowTotal = nowH * 60 + nowM;
+    // Find next prayer using the selected city's local time HH:MM
+    const cityNow = getNowInZone(tz);
+    const nowTotal = cityNow.hour * 60 + cityNow.minute;
 
     let nextPrayer = null;
     let minDiff = Infinity;
@@ -641,31 +663,29 @@
         </div>`;
     }).join('');
 
-    updateCountdown(nextPrayer, today);
+    updateCountdown(nextPrayer, tz);
   }
 
-  function updateCountdown(nextPrayer, today) {
+  function updateCountdown(nextPrayer, tz) {
     if (countdownTimer) clearInterval(countdownTimer);
     if (!nextPrayer) { document.getElementById('countdown').textContent = '—'; return; }
 
     const [ph, pm] = nextPrayer.time.split(':').map(Number);
-    const prayerMs = new Date(today);
-    prayerMs.setHours(ph, pm, 0, 0);
-    // If already past (Fajr tomorrow case)
-    if (prayerMs <= new Date()) prayerMs.setDate(prayerMs.getDate() + 1);
-
+    const targetSec = ph * 3600 + pm * 60;
     document.getElementById('nextPrayerName').textContent = nextPrayer.name;
 
     function tick() {
-      const diff = prayerMs - new Date();
-      if (diff <= 0) {
+      const now = getNowInZone(tz);
+      let diffSec = targetSec - now.secondsOfDay;
+      if (diffSec < 0) diffSec += 86400; // tomorrow's prayer (e.g. Fajr)
+      if (diffSec === 0) {
         document.getElementById('countdown').textContent = `Time for ${nextPrayer.name}!`;
         clearInterval(countdownTimer);
         return;
       }
-      const hh = Math.floor(diff / 3600000);
-      const mm = Math.floor((diff % 3600000) / 60000);
-      const ss = Math.floor((diff % 60000) / 1000);
+      const hh = Math.floor(diffSec / 3600);
+      const mm = Math.floor((diffSec % 3600) / 60);
+      const ss = diffSec % 60;
       document.getElementById('countdown').textContent =
         `${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
     }
@@ -729,7 +749,7 @@
           if (city) label = `${city}, ${country}`;
         } catch(e) {}
         document.getElementById('locationDisplay').textContent = label;
-        renderPrayerTimes(data.data.timings, label, '', today);
+        renderPrayerTimes(data.data.timings, label, '', today, data.data.meta?.timezone);
         calcQibla(latitude, longitude);
         HashmiTools.showToast('Location detected! Prayer times updated.', 'success');
       } catch(err) {

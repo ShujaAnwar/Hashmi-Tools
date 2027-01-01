@@ -930,9 +930,12 @@ function getMacros(totalCal) {
   const split=document.getElementById('macroSplit').value;
   let p,c,f;
   if(split==='custom'){
-    p=parseInt(document.getElementById('cp').value)||30;
-    c=parseInt(document.getElementById('cc').value)||40;
-    f=parseInt(document.getElementById('cf').value)||30;
+    const rawP=parseInt(document.getElementById('cp').value,10);
+    const rawC=parseInt(document.getElementById('cc').value,10);
+    const rawF=parseInt(document.getElementById('cf').value,10);
+    p=Number.isFinite(rawP)&&rawP>=0?rawP:30;
+    c=Number.isFinite(rawC)&&rawC>=0?rawC:40;
+    f=Number.isFinite(rawF)&&rawF>=0?rawF:30;
     const tot=p+c+f;
     if(tot!==100){p=30;c=40;f=30;}
   } else {

@@ -594,17 +594,29 @@
     renderNode(obj, container, '', depth);
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderNode(val, parent, key, depth) {
     const div = document.createElement('div');
     div.style.paddingLeft = depth * 16 + 'px';
     div.style.margin = '2px 0';
 
-    const keySpan = key !== '' ? `<span style="color:#ff7b72;">"${key}"</span><span style="color:#8b949e;">: </span>` : '';
+    const keySpan = key !== '' ? `<span style="color:#ff7b72;">"${escapeHtml(key)}"</span><span style="color:#8b949e;">: </span>` : '';
 
     if (val === null) { div.innerHTML = `${keySpan}<span style="color:#8b949e;">null</span>`; }
     else if (typeof val === 'boolean') { div.innerHTML = `${keySpan}<span style="color:#79c0ff;">${val}</span>`; }
     else if (typeof val === 'number') { div.innerHTML = `${keySpan}<span style="color:#f0883e;">${val}</span>`; }
-    else if (typeof val === 'string') { div.innerHTML = `${keySpan}<span style="color:#a5d6ff;">"${val.length > 60 ? val.substring(0,60)+'...' : val}"</span>`; }
+    else if (typeof val === 'string') {
+      const display = val.length > 60 ? val.substring(0, 60) + '...' : val;
+      div.innerHTML = `${keySpan}<span style="color:#a5d6ff;">"${escapeHtml(display)}"</span>`;
+    }
     else if (Array.isArray(val)) {
       const toggle = document.createElement('div');
       toggle.style.cursor = 'pointer';

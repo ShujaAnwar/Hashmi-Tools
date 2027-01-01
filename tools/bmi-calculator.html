@@ -600,7 +600,7 @@
     btn.classList.add('active');
     document.getElementById('metricHeight').style.display = unit === 'metric' ? 'block' : 'none';
     document.getElementById('imperialHeight').style.display = unit === 'imperial' ? 'block' : 'none';
-    document.getElementById('heightUnit').textContent = unit === 'metric' ? 'cm' : 'cm';
+    document.getElementById('heightUnit').textContent = unit === 'metric' ? 'cm' : 'ft/in';
     document.getElementById('weightUnit').textContent = unit === 'metric' ? 'kg' : 'lbs';
     calculateBMI();
   }
@@ -635,16 +635,23 @@
 
   function calculateBMI() {
     let heightCm, weightKg;
-    const age = parseInt(document.getElementById('ageInput').value) || 25;
+    const rawAge = parseInt(document.getElementById('ageInput').value);
+    const age = Number.isFinite(rawAge) && rawAge > 0 ? rawAge : 25;
 
     if (currentUnit === 'metric') {
-      heightCm = parseFloat(document.getElementById('heightInput').value) || 170;
-      weightKg = parseFloat(document.getElementById('weightInput').value) || 70;
+      const rawH = parseFloat(document.getElementById('heightInput').value);
+      const rawW = parseFloat(document.getElementById('weightInput').value);
+      heightCm = Number.isFinite(rawH) && rawH > 0 ? rawH : 170;
+      weightKg = Number.isFinite(rawW) && rawW > 0 ? rawW : 70;
     } else {
-      const ft = parseFloat(document.getElementById('heightFt').value) || 5;
-      const inch = parseFloat(document.getElementById('heightIn').value) || 7;
+      const rawFt = parseFloat(document.getElementById('heightFt').value);
+      const rawIn = parseFloat(document.getElementById('heightIn').value);
+      const ft = Number.isFinite(rawFt) && rawFt >= 0 ? rawFt : 5;
+      const inch = Number.isFinite(rawIn) && rawIn >= 0 ? rawIn : 0;
       heightCm = (ft * 30.48) + (inch * 2.54);
-      const lbs = parseFloat(document.getElementById('weightInput').value) || 154;
+      if (heightCm <= 0) heightCm = 170;
+      const rawLbs = parseFloat(document.getElementById('weightInput').value);
+      const lbs = Number.isFinite(rawLbs) && rawLbs > 0 ? rawLbs : 154;
       weightKg = lbs * 0.453592;
     }
 
@@ -662,10 +669,15 @@
     else if (bmi < 40) { cat = 'Obese Class II'; catColor = '#ef4444'; }
     else { cat = 'Obese Class III'; catColor = '#dc2626'; }
 
-    // Ideal weight (BMI 22)
-    const idealMin = Math.round(18.5 * heightM * heightM);
-    const idealMax = Math.round(24.9 * heightM * heightM);
-    const weightToLose = weightKg > idealMax ? Math.round(weightKg - idealMax) : 0;
+    // Ideal weight (BMI 18.5–24.9)
+    const idealMinKg = 18.5 * heightM * heightM;
+    const idealMaxKg = 24.9 * heightM * heightM;
+    const weightToLoseKg = weightKg > idealMaxKg ? weightKg - idealMaxKg : 0;
+    const dispFactor = currentUnit === 'imperial' ? 2.20462 : 1;
+    const unit = currentUnit === 'metric' ? 'kg' : 'lbs';
+    const idealMin = Math.round(idealMinKg * dispFactor);
+    const idealMax = Math.round(idealMaxKg * dispFactor);
+    const weightToLose = Math.round(weightToLoseKg * dispFactor);
 
     // BMR (Mifflin-St Jeor)
     let bmr;
@@ -673,7 +685,6 @@
     else bmr = Math.round(10 * weightKg + 6.25 * heightCm - 5 * age - 161);
 
     const tdee = Math.round(bmr * 1.55);
-    const unit = currentUnit === 'metric' ? 'kg' : 'lbs';
 
     // Update UI
     document.getElementById('bmiValue').textContent = bmiRounded;
@@ -681,8 +692,8 @@
     document.getElementById('bmiCategory').textContent = cat;
     document.getElementById('bmiCategory').style.color = catColor;
     document.getElementById('bmiCategorySmall').textContent = cat.replace(' ✅','');
-    document.getElementById('idealWeight').textContent = `${idealMin}–${idealMax} kg`;
-    document.getElementById('weightToLose').textContent = weightToLose > 0 ? `${weightToLose} kg` : 'None ✅';
+    document.getElementById('idealWeight').textContent = `${idealMin}–${idealMax} ${unit}`;
+    document.getElementById('weightToLose').textContent = weightToLose > 0 ? `${weightToLose} ${unit}` : 'None ✅';
     document.getElementById('bmrValue').textContent = bmr.toLocaleString();
     document.getElementById('tdeeValue').textContent = tdee.toLocaleString();
 

@@ -623,11 +623,13 @@ const CURRENCY_SYMBOLS = {PKR:'₨',USD:'$',GBP:'£',SAR:'﷼',AED:'د.إ',EUR:'
 // Gold: 87.48g, Silver: 612.36g
 // Default PKR prices: Gold ~18000/g, Silver ~300/g
 function getGoldNisabValue(){
-  const gp = parseFloat(document.getElementById('goldPrice').value)||18000;
+  const raw = parseFloat(document.getElementById('goldPrice').value);
+  const gp = Number.isFinite(raw) && raw >= 0 ? raw : 0;
   return 87.48 * gp;
 }
 function getSilverNisabValue(){
-  const sp = parseFloat(document.getElementById('silverPrice').value)||300;
+  const raw = parseFloat(document.getElementById('silverPrice').value);
+  const sp = Number.isFinite(raw) && raw >= 0 ? raw : 0;
   return 612.36 * sp;
 }
 
@@ -654,21 +656,26 @@ function fmt(n){
 }
 
 function updateCurrency(){
+  const prevCurrency = currentCurrency;
   const sel = document.getElementById('currency');
   currentCurrency = sel.value;
   currentSymbol = CURRENCY_SYMBOLS[currentCurrency];
   document.getElementById('gpPrefix').textContent = currentSymbol;
   document.getElementById('spPrefix').textContent = currentSymbol;
   document.querySelectorAll('.currency-prefix.sym').forEach(el=>el.textContent=currentSymbol);
-  // Convert gold/silver prices
-  const pkrToNew = CURRENCY_RATES[currentCurrency];
-  const invRate = 1/pkrToNew; // how many PKR in one new currency unit
-  if(currentCurrency==='PKR'){
-    document.getElementById('goldPrice').value = 18000;
-    document.getElementById('silverPrice').value = 300;
-  } else {
-    document.getElementById('goldPrice').value = (18000 * pkrToNew).toFixed(2);
-    document.getElementById('silverPrice').value = (300 * pkrToNew).toFixed(2);
+  // Scale existing gold/silver prices proportionally from previous currency to new currency
+  const prevRate = CURRENCY_RATES[prevCurrency] || 1;
+  const nextRate = CURRENCY_RATES[currentCurrency] || 1;
+  const scale = nextRate / prevRate;
+  const gpEl = document.getElementById('goldPrice');
+  const spEl = document.getElementById('silverPrice');
+  const gpVal = parseFloat(gpEl.value);
+  const spVal = parseFloat(spEl.value);
+  if (Number.isFinite(gpVal) && gpVal > 0) {
+    gpEl.value = currentCurrency === 'PKR' ? Math.round(gpVal * scale) : (gpVal * scale).toFixed(2);
+  }
+  if (Number.isFinite(spVal) && spVal > 0) {
+    spEl.value = currentCurrency === 'PKR' ? Math.round(spVal * scale) : (spVal * scale).toFixed(2);
   }
   recalcNisab();
 }
@@ -1011,42 +1018,54 @@ function showToast(msg,type='info',duration=3000){
   setTimeout(()=>toast.remove(),duration);
 }
 
-// ── Live Gold Price Fetch (gold-api.com — free, no API key) ──────────────
+// ── Live Gold & Silver Price Fetch (gold-api.com — free, no API key) ──────────────
 async function fetchLiveGoldPrice() {
   const btn = document.getElementById('goldFetchBtn');
   const statusEl = document.getElementById('goldPriceStatus');
-  const gpPrefix = document.getElementById('gpPrefix');
-  const currentCurrency = document.querySelector('.nisab-btn.active')?.dataset?.currency || 'PKR';
+  const activeCurrency = document.getElementById('currency').value || 'PKR';
+  const activeSymbol = CURRENCY_SYMBOLS[activeCurrency] || '₨';
 
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching…';
   statusEl.textContent = '';
 
   try {
-    // Fetch gold price in USD per troy oz
-    const res = await fetch('https://api.gold-api.com/price/XAU');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const goldUSD = parseFloat(data.price); // USD per troy oz
-    if (!goldUSD || isNaN(goldUSD)) throw new Error('Invalid data');
+    // Fetch live gold (XAU), silver (XAG) in USD/troy oz and live FX rates from USD
+    const [goldRes, fxRes, silverRes] = await Promise.all([
+      fetch('https://api.gold-api.com/price/XAU'),
+      fetch('https://open.er-api.com/v6/latest/USD'),
+      fetch('https://api.gold-api.com/price/XAG').catch(() => null),
+    ]);
+    if (!goldRes.ok) throw new Error('HTTP ' + goldRes.status);
+    const goldData = await goldRes.json();
+    const goldUSD = parseFloat(goldData.price);
+    if (!goldUSD || isNaN(goldUSD)) throw new Error('Invalid gold price data');
 
-    // Fetch USD/PKR rate
-    const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
-    const fxData = await fxRes.json();
+    const fxData = fxRes.ok ? await fxRes.json() : { rates: {} };
     const pkrRate = fxData.rates?.PKR || 278;
+    // Refresh global CURRENCY_RATES relative to PKR so switching currencies stays accurate
+    Object.keys(CURRENCY_RATES).forEach(code => {
+      if (code === 'PKR') CURRENCY_RATES[code] = 1;
+      else if (code === 'USD') CURRENCY_RATES[code] = 1 / pkrRate;
+      else if (fxData.rates?.[code]) CURRENCY_RATES[code] = fxData.rates[code] / pkrRate;
+    });
 
-    // Convert: troy oz → grams (1 troy oz = 31.1035g)
-    const goldPKRperGram = (goldUSD * pkrRate) / 31.1035;
-    const goldUSDperGram = goldUSD / 31.1035;
+    const usdToActive = activeCurrency === 'USD' ? 1 : (fxData.rates?.[activeCurrency] || (activeCurrency === 'PKR' ? pkrRate : 1));
+    const goldPerGram = (goldUSD / 31.1035) * usdToActive;
+    document.getElementById('goldPrice').value = activeCurrency === 'PKR' ? Math.round(goldPerGram) : goldPerGram.toFixed(2);
 
-    // Update gold price input based on current currency
-    const CURRENCY_RATES = {PKR:1, USD:1/pkrRate, GBP:fxData.rates?.GBP/pkrRate||0.00284, SAR:fxData.rates?.SAR/pkrRate||0.01339, AED:fxData.rates?.AED/pkrRate||0.01311, EUR:fxData.rates?.EUR/pkrRate||0.0033};
-    const factor = CURRENCY_RATES[currentCurrency] || 1;
-    const priceInCurrentCurrency = goldPKRperGram * (1 / (CURRENCY_RATES['PKR'] || 1)) * factor;
+    let silverMsg = '';
+    if (silverRes && silverRes.ok) {
+      const silverData = await silverRes.json();
+      const silverUSD = parseFloat(silverData.price);
+      if (silverUSD > 0 && !isNaN(silverUSD)) {
+        const silverPerGram = (silverUSD / 31.1035) * usdToActive;
+        document.getElementById('silverPrice').value = activeCurrency === 'PKR' ? Math.round(silverPerGram) : silverPerGram.toFixed(2);
+        silverMsg = ` · Silver: ${activeSymbol}${activeCurrency === 'PKR' ? Math.round(silverPerGram).toLocaleString() : silverPerGram.toFixed(2)}/g`;
+      }
+    }
 
-    // Always show in PKR (tool's base currency)
-    document.getElementById('goldPrice').value = Math.round(goldPKRperGram);
-    statusEl.innerHTML = `<span style="color:#22c55e;">● Live: $${goldUSD.toFixed(0)}/oz · ₨${Math.round(goldPKRperGram).toLocaleString()}/g</span>`;
+    statusEl.innerHTML = `<span style="color:#22c55e;">● Live: Gold $${goldUSD.toFixed(0)}/oz (${activeSymbol}${activeCurrency === 'PKR' ? Math.round(goldPerGram).toLocaleString() : goldPerGram.toFixed(2)}/g)${silverMsg}</span>`;
     recalcNisab();
   } catch(e) {
     statusEl.innerHTML = `<span style="color:#ef4444;">Could not fetch. Check connection.</span>`;

@@ -982,12 +982,12 @@ function calcSIP() {
   const cur     = document.getElementById('sip_currency').value;
   currSymbol    = CURR_SYMBOLS[cur]||'₨';
 
-  if(monthly<=0||rate<=0||yrs<=0) return;
+  if(monthly<=0||rate<0||yrs<=0) return;
 
   const invested = monthly * yrs * 12;
   const totalVal = sipFV(monthly, rate, yrs);
   const gained   = totalVal - invested;
-  const returns  = (gained/invested)*100;
+  const returns  = invested>0 ? (gained/invested)*100 : 0;
 
   // Year-by-year data
   const yearLabels=[], yearInvested=[], yearValue=[], yearGained=[];
@@ -1013,11 +1013,11 @@ function calcSIP() {
 function calcStep() {
   let monthly = parseFloat(document.getElementById('step_monthly').value)||0;
   const stepUp  = parseFloat(document.getElementById('step_up').value)||0;
-  const rate    = parseFloat(document.getElementById('step_rate').value)||0;
+  const rate    = Math.max(0,parseFloat(document.getElementById('step_rate').value)||0);
   const yrs     = parseInt(document.getElementById('step_yrs').value)||0;
   currSymbol    = CURR_SYMBOLS[document.getElementById('sip_currency').value]||'₨';
 
-  if(monthly<=0||rate<=0||yrs<=0) return;
+  if(monthly<=0||rate<0||yrs<=0) return;
 
   const r = rate/100/12;
   let balance=0, totalInvested=0;
@@ -1028,7 +1028,8 @@ function calcStep() {
     const mSIP = monthly * Math.pow(1+stepUp/100, y-1);
     yearMonthlys.push(Math.round(mSIP));
     for(let m=1;m<=12;m++){
-      balance = balance*(1+r) + mSIP;
+      // Annuity-due timing matches sipFV(): invest at start of month, then compound
+      balance = (balance + mSIP) * (1 + r);
       totalInvested += mSIP;
     }
     yearLabels.push('Yr '+y);
@@ -1059,7 +1060,7 @@ function calcLump() {
   const n    = parseInt(document.getElementById('lump_comp').value)||12;
   currSymbol = CURR_SYMBOLS[document.getElementById('sip_currency').value]||'₨';
 
-  if(P<=0||r<=0||t<=0) return;
+  if(P<=0||r<0||t<=0) return;
 
   const totalVal = P * Math.pow(1+r/100/n, n*t);
   const gained   = totalVal - P;
@@ -1089,18 +1090,18 @@ function calcLump() {
 // ─────────────────────────────────────────
 function calcGoal() {
   const FV   = parseFloat(document.getElementById('goal_target').value)||0;
-  const rate = parseFloat(document.getElementById('goal_rate').value)||0;
+  const rate = Math.max(0,parseFloat(document.getElementById('goal_rate').value)||0);
   const yrs  = parseInt(document.getElementById('goal_yrs').value)||0;
   currSymbol = CURR_SYMBOLS[document.getElementById('sip_currency').value]||'₨';
 
-  if(FV<=0||rate<=0||yrs<=0) return;
+  if(FV<=0||rate<0||yrs<=0) return;
 
   const r = rate/100/12;
   const n = yrs*12;
   const monthly = r===0 ? FV/n : FV*r / ((Math.pow(1+r,n)-1)*(1+r));
   const invested = monthly*n;
   const gained   = FV - invested;
-  const returns  = (gained/invested)*100;
+  const returns  = invested>0 ? (gained/invested)*100 : 0;
 
   const yearLabels=[], yearInvested=[], yearValue=[], yearGained=[];
   for(let y=1;y<=yrs;y++){
@@ -1150,8 +1151,8 @@ function showResults(d) {
     </div>`).join('');
 
   // ── Progress bars ──
-  const invPct = (d.invested/d.totalVal*100).toFixed(1);
-  const gndPct = (d.gained/d.totalVal*100).toFixed(1);
+  const invPct = d.totalVal>0 ? (d.invested/d.totalVal*100).toFixed(1) : '0.0';
+  const gndPct = d.totalVal>0 ? (d.gained/d.totalVal*100).toFixed(1) : '0.0';
   document.getElementById('progressBars').innerHTML=`
     <div style="margin-bottom:0.75rem">
       <div style="display:flex;justify-content:space-between;margin-bottom:4px">

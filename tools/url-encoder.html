@@ -467,18 +467,23 @@ function parseURL(){
 
   `).join('');
 
-  // Params
-  if(url.search){
+  // Params (parse raw search string so URLSearchParams does not double-decode or crash on literal %)
+  if(url.search && url.search.length > 1){
     document.getElementById('queryParamsSection').style.display='block';
     const tbody=document.getElementById('paramTbody');
     tbody.innerHTML='';
-    url.searchParams.forEach((val,key)=>{
-      const decoded=decodeURIComponent(val);
-      const needsDecode=val!==decoded;
+    url.search.slice(1).split('&').filter(Boolean).forEach(pair=>{
+      const eqIdx = pair.indexOf('=');
+      const rawKey = eqIdx >= 0 ? pair.slice(0, eqIdx) : pair;
+      const rawVal = eqIdx >= 0 ? pair.slice(eqIdx + 1) : '';
+      let decKey = rawKey, decVal = rawVal;
+      try { decKey = decodeURIComponent(rawKey.replace(/\+/g,' ')); } catch(e){}
+      try { decVal = decodeURIComponent(rawVal.replace(/\+/g,' ')); } catch(e){}
+      const needsDecode = rawVal !== decVal;
       tbody.innerHTML+=`<tr>
-        <td>${escH(key)}</td>
-        <td style="font-family:monospace">${escH(val)}${needsDecode?`<span class="enc-badge">encoded</span>`:''}</td>
-        <td style="font-family:monospace;color:var(--accent-green)">${escH(decoded)}</td>
+        <td>${escH(decKey)}</td>
+        <td style="font-family:monospace">${escH(rawVal)}${needsDecode?`<span class="enc-badge">encoded</span>`:''}</td>
+        <td style="font-family:monospace;color:var(--accent-green)">${escH(decVal)}</td>
       </tr>`;
     });
   } else {

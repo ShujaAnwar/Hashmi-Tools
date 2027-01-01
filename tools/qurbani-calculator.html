@@ -536,16 +536,25 @@ function selectAnimal(el) {
 }
 
 function calculate() {
-  const participants = Math.max(1, Math.min(selectedShares, parseInt(document.getElementById('participants').value) || 1));
-  const animalCost = parseFloat(document.getElementById('animalCost').value) || 0;
   const numAnimals = Math.max(1, parseInt(document.getElementById('numAnimals').value) || 1);
+  const totalShares = numAnimals * selectedShares;
+  const participantsInput = document.getElementById('participants');
+  participantsInput.max = totalShares;
+  const note = document.getElementById('participantNote');
+  if (selectedShares === 1) {
+    note.textContent = numAnimals === 1 ? 'Goat/Sheep: 1 share per animal only' : `Goat/Sheep: up to ${totalShares} shares (${numAnimals} animals × 1)`;
+  } else {
+    note.textContent = `Max ${totalShares} shares (${numAnimals} animal${numAnimals > 1 ? 's' : ''} × ${selectedShares})`;
+  }
+  const participants = Math.max(1, Math.min(totalShares, parseInt(participantsInput.value) || 1));
+  if (parseInt(participantsInput.value) !== participants) participantsInput.value = participants;
+  const animalCost = parseFloat(document.getElementById('animalCost').value) || 0;
   const butcherCost = parseFloat(document.getElementById('butcherCost').value) || 0;
 
   const totalAnimalCost = animalCost * numAnimals;
   const totalButcher = butcherCost * numAnimals;
   const totalCost = totalAnimalCost + totalButcher;
   const costPerShare = participants > 0 ? totalCost / participants : totalCost;
-  const totalShares = numAnimals * selectedShares;
 
   // Result cards
   const cards = [

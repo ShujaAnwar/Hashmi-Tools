@@ -500,8 +500,14 @@ function syncInput(sid,v,mn,mx){const cl=Math.max(mn,Math.min(mx,parseFloat(v)||
 function dpAmountChanged(){
   const hp=parseFloat(document.getElementById('homePrice').value)||0;
   const dp=parseFloat(document.getElementById('downPayment').value)||0;
-  if(hp>0) document.getElementById('downPaymentPct').value=((dp/hp)*100).toFixed(1);
-  document.getElementById('dpSlider').value=Math.min(50,(dp/hp*100));
+  if(hp>0){
+    const pct=(dp/hp)*100;
+    document.getElementById('downPaymentPct').value=pct.toFixed(1);
+    document.getElementById('dpSlider').value=Math.max(0,Math.min(50,pct));
+  } else {
+    document.getElementById('downPaymentPct').value='0.0';
+    document.getElementById('dpSlider').value=0;
+  }
   updateDisps();
 }
 function dpPctChanged(){
@@ -527,19 +533,20 @@ function updateDisps(){
 function calculate(){
   updateDisps();
   const hp=parseFloat(document.getElementById('homePrice').value)||0;
-  const dp=parseFloat(document.getElementById('downPayment').value)||0;
-  const annualRate=parseFloat(document.getElementById('rate').value)||0;
+  const dp=Math.max(0,parseFloat(document.getElementById('downPayment').value)||0);
+  const rawRate=parseFloat(document.getElementById('rate').value);
+  const annualRate=Number.isFinite(rawRate)?Math.max(0,rawRate):0;
   const term=parseFloat(document.getElementById('term').value)||0;
-  const propTaxPct=parseFloat(document.getElementById('propTaxPct').value)||0;
-  const insPct=parseFloat(document.getElementById('insurancePct').value)||0;
-  const pmi=parseFloat(document.getElementById('pmi').value)||0;
-  const hoa=parseFloat(document.getElementById('hoa').value)||0;
-  if(hp<=0||annualRate<=0||term<=0) return;
+  const propTaxPct=Math.max(0,parseFloat(document.getElementById('propTaxPct').value)||0);
+  const insPct=Math.max(0,parseFloat(document.getElementById('insurancePct').value)||0);
+  const pmi=Math.max(0,parseFloat(document.getElementById('pmi').value)||0);
+  const hoa=Math.max(0,parseFloat(document.getElementById('hoa').value)||0);
+  if(hp<=0||term<=0) return;
 
-  const loanAmt=hp-dp;
-  const n=term*12;
+  const loanAmt=Math.max(0,hp-dp);
+  const n=Math.round(term*12);
   const r=annualRate/12/100;
-  const pi=loanAmt*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const pi=loanAmt===0?0:(r===0?loanAmt/n:loanAmt*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
   const monthlyTax=hp*propTaxPct/100/12;
   const monthlyIns=hp*insPct/100/12;
   const totalMonthly=pi+monthlyTax+monthlyIns+pmi+hoa;
@@ -553,11 +560,11 @@ function calculate(){
     const prinPart=Math.min(pi-intPart,balance);
     balance=Math.max(0,balance-prinPart);
     totalInterest+=intPart;
-    amortData.push({month:m,pi:pi,principal:prinPart,interest:intPart,balance,cumPrincipal:loanAmt-balance,equity:dp+(loanAmt-balance)});
+    amortData.push({month:m,pi:prinPart+intPart,principal:prinPart,interest:intPart,balance,cumPrincipal:loanAmt-balance,equity:dp+(loanAmt-balance)});
   }
 
   // Equity at 5 years
-  const eq5=amortData[59]?dp+amortData[59].cumPrincipal:dp;
+  const eq5=amortData[59]?dp+amortData[59].cumPrincipal:(loanAmt===0?dp:dp+loanAmt);
 
   // Payoff date
   const payoff=new Date();
@@ -577,11 +584,12 @@ function calculate(){
   document.getElementById('insuranceMo').textContent=`≈ ${sym}${fmtN(monthlyIns)}/mo`;
 
   // Bars
-  const setBar=(id,pct)=>{document.getElementById(id).style.width=Math.min(100,pct)+'%';};
-  setBar('piBar',(pi/totalMonthly)*100);
-  setBar('taxBar',(monthlyTax/totalMonthly)*100);
-  setBar('insBar',(monthlyIns/totalMonthly)*100);
-  setBar('hoaBar',((pmi+hoa)/totalMonthly)*100);
+  const setBar=(id,pct)=>{document.getElementById(id).style.width=Math.max(0,Math.min(100,pct))+'%';};
+  const denom=totalMonthly>0?totalMonthly:1;
+  setBar('piBar',(pi/denom)*100);
+  setBar('taxBar',(monthlyTax/denom)*100);
+  setBar('insBar',(monthlyIns/denom)*100);
+  setBar('hoaBar',((pmi+hoa)/denom)*100);
 
   document.getElementById('loanAmt').textContent=`${sym}${fmtN(loanAmt)}`;
   document.getElementById('totalInt').textContent=`${sym}${fmtN(totalInterest)}`;

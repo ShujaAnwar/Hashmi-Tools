@@ -556,6 +556,8 @@ function reduce(f){
   const g=gcd(Math.abs(f.n),Math.abs(f.d));
   return{n:f.n/g,d:f.d/g};
 }
+function mulFrac(f1,f2){return reduce({n:f1.n*f2.n,d:f1.d*f2.d});}
+function divFrac(f1,f2){return reduce({n:f1.n*f2.d,d:f1.d*f2.n});}
 function fracToDecimal(f){return f.n/f.d;}
 function fracToStr(f){
   const r=reduce(f);
@@ -573,27 +575,31 @@ function calculateInheritance(){
   });
 
   const deceased = document.getElementById('deceasedGender').value;
+  // Ensure opposite spouse is not accidentally counted
+  if(deceased==='male') H.husband.present=false;
+  if(deceased==='female') H.wife.present=false;
   const hajbNotes = [];
 
   // -------------------------------------------------------
-  // STEP 1: APPLY HAJB (Blockage) Rules
+  // STEP 1: APPLY HAJB (Blockage) Rules — Hanafi Faraid
   // -------------------------------------------------------
 
-  // Sons block: son's son (paternal grandson)
+  // Sons block: son's son, son's daughter
   if(H.son.present){
     if(H.son_son.present){H.son_son.blocked=true;H.son_son.blockReason='Blocked by Son';}
-    if(H.son_daughter.present){H.son_daughter.blocked=true;H.son_daughter.blockReason='Blocked by Son (unless no son_son)';}
+    if(H.son_daughter.present){H.son_daughter.blocked=true;H.son_daughter.blockReason='Blocked by Son';}
   }
-  // Son's son blocks son's daughter (unless no son's son)
-  // Actually son's daughter inherits 1/6 as topping up if son_son present — complex case handled below
+  // 2+ Daughters block Son's Daughter (unless a Son's Son makes her Asaba bi-ghayriha)
+  if(!H.son.present && H.daughter.present && H.daughter.count>=2 && H.son_daughter.present && !H.son_son.present){
+    H.son_daughter.blocked=true;
+    H.son_daughter.blockReason='Blocked by 2 or more Daughters (no Son\'s Son present)';
+  }
 
   // Father blocks: grandfather, paternal grandmother
   if(H.father.present){
     if(H.grandfather.present){H.grandfather.blocked=true;H.grandfather.blockReason='Blocked by Father';}
     if(H.grandmother_p.present){H.grandmother_p.blocked=true;H.grandmother_p.blockReason='Blocked by Father';}
   }
-  // Grandfather blocks full brothers/sisters ONLY in some schools — Hanafi: grandfather does NOT block siblings
-  // We follow majority: grandfather does not block
 
   // Mother blocks: both grandmothers
   if(H.mother.present){
@@ -601,34 +607,50 @@ function calculateInheritance(){
     if(H.grandmother_m.present){H.grandmother_m.blocked=true;H.grandmother_m.blockReason='Blocked by Mother';}
   }
 
-  // Children (son/daughter/son_son/son_daughter) block siblings and maternal siblings
-  const hasDescendants = (H.son.present||H.daughter.present||
-    (!H.son_son.blocked&&H.son_son.present)||(!H.son_daughter.blocked&&H.son_daughter.present));
+  // Male ascendant (Father / Hanafi Paternal Grandfather) blocks all siblings
+  if(H.father.present){
+    ['full_brother','full_sister','pat_brother','pat_sister','mat_brother','mat_sister'].forEach(id=>{
+      if(H[id].present){H[id].blocked=true;H[id].blockReason='Blocked by Father';}
+    });
+  } else if(H.grandfather.present && !H.grandfather.blocked){
+    ['full_brother','full_sister','pat_brother','pat_sister','mat_brother','mat_sister'].forEach(id=>{
+      if(H[id].present){H[id].blocked=true;H[id].blockReason='Blocked by Paternal Grandfather (Hanafi)';}
+    });
+  }
 
-  if(hasDescendants){
-    ['full_brother','full_sister','pat_brother','pat_sister'].forEach(id=>{
-      if(H[id].present){H[id].blocked=true;H[id].blockReason='Blocked by Children/Grandchildren';}
+  // Male descendants (Son / Son's Son) block all siblings
+  if(H.son.present || (H.son_son.present && !H.son_son.blocked)){
+    ['full_brother','full_sister','pat_brother','pat_sister','mat_brother','mat_sister'].forEach(id=>{
+      if(H[id].present && !H[id].blocked){H[id].blocked=true;H[id].blockReason='Blocked by Son/Grandson';}
+    });
+  }
+
+  // Female descendants (Daughter / Son's Daughter) block maternal siblings
+  const hasFemaleDescendant = H.daughter.present || (H.son_daughter.present && !H.son_daughter.blocked);
+  if(hasFemaleDescendant){
+    ['mat_brother','mat_sister'].forEach(id=>{
+      if(H[id].present && !H[id].blocked){H[id].blocked=true;H[id].blockReason='Blocked by Children/Grandchildren';}
     });
   }
 
   // Full brother blocks paternal half-brother and paternal half-sister
   if(H.full_brother.present && !H.full_brother.blocked){
-    if(H.pat_brother.present){H.pat_brother.blocked=true;H.pat_brother.blockReason='Blocked by Full Brother';}
-    if(H.pat_sister.present){H.pat_sister.blocked=true;H.pat_sister.blockReason='Blocked by Full Brother';}
+    if(H.pat_brother.present && !H.pat_brother.blocked){H.pat_brother.blocked=true;H.pat_brother.blockReason='Blocked by Full Brother';}
+    if(H.pat_sister.present && !H.pat_sister.blocked){H.pat_sister.blocked=true;H.pat_sister.blockReason='Blocked by Full Brother';}
   }
 
-  // Father, grandfather block full/pat brothers as Asaba
-  if(H.father.present){
-    ['full_brother','full_sister','pat_brother','pat_sister'].forEach(id=>{
-      if(H[id].present){H[id].blocked=true;H[id].blockReason='Blocked by Father';}
+  // Full sister acting as Asaba ma'a al-ghayr (with daughter/son's daughter, no male asaba above/full brother) blocks paternal siblings
+  const fullSisterAsabaWithDaughters = H.full_sister.present && !H.full_sister.blocked && !H.full_brother.present && hasFemaleDescendant;
+  if(fullSisterAsabaWithDaughters){
+    ['pat_brother','pat_sister'].forEach(id=>{
+      if(H[id].present && !H[id].blocked){H[id].blocked=true;H[id].blockReason='Blocked by Full Sister (Asaba with daughter)';}
     });
   }
 
-  // Children or father block maternal half-siblings from full share (they get nothing)
-  if(hasDescendants||H.father.present){
-    ['mat_brother','mat_sister'].forEach(id=>{
-      if(H[id].present){H[id].blocked=true;H[id].blockReason='Blocked by Children/Father';}
-    });
+  // 2+ Full Sisters block Paternal Half-Sister (unless Paternal Half-Brother makes her Asaba bi-ghayriha)
+  if(H.full_sister.present && !H.full_sister.blocked && H.full_sister.count>=2 && H.pat_sister.present && !H.pat_sister.blocked && !(H.pat_brother.present && !H.pat_brother.blocked)){
+    H.pat_sister.blocked=true;
+    H.pat_sister.blockReason='Blocked by 2 or more Full Sisters (no Paternal Brother present)';
   }
 
   // Collect hajb notes
@@ -640,13 +662,24 @@ function calculateInheritance(){
   // STEP 2: ASSIGN FIXED SHARES (Fard)
   // -------------------------------------------------------
   let totalFard = {n:0,d:1};
-  const assignments = []; // {id, label, frac, type}
+  const assignments = []; // {id, label, frac, type, count?, perHead?, note?}
 
   const hasSon = H.son.present;
   const hasDaughter = H.daughter.present;
   const hasSonSon = H.son_son.present && !H.son_son.blocked;
   const hasSonDaughter = H.son_daughter.present && !H.son_daughter.blocked;
   const hasChild = hasSon||hasDaughter||hasSonSon||hasSonDaughter;
+
+  // Total sibling count (even if blocked by father/grandfather) reduces Mother from 1/3 to 1/6
+  const totalSiblingCount = ['full_brother','full_sister','pat_brother','pat_sister','mat_brother','mat_sister']
+    .reduce((sum,id)=>sum + (H[id].present ? H[id].count : 0), 0);
+
+  // Check Umariyyatayn (Gharrawayn): strictly Spouse + Mother + Father, no children, < 2 siblings, no other inheriting heirs
+  const anyOtherHeir = HEIR_DEFS.some(h =>
+    !['husband','wife','mother','father'].includes(h.id) && H[h.id].present && !H[h.id].blocked
+  );
+  const isUmariyyatayn = !hasChild && totalSiblingCount < 2 && H.mother.present && H.father.present &&
+    (H.husband.present || H.wife.present) && !anyOtherHeir;
 
   // HUSBAND
   if(H.husband.present && deceased==='female'){
@@ -668,50 +701,53 @@ function calculateInheritance(){
 
   // MOTHER
   if(H.mother.present){
-    // 1/3 if: no children AND fewer than 2 siblings
-    const siblingsPresent = (['full_brother','full_sister','pat_brother','pat_sister','mat_brother','mat_sister']
-      .some(id=>H[id].present&&!H[id].blocked));
-    const f = (hasChild||siblingsPresent) ? {n:1,d:6} : {n:1,d:3};
+    let f;
+    let note = '';
+    if(isUmariyyatayn){
+      // 1/3 of residue after spouse (1/6 with Husband, 1/4 with Wife)
+      f = H.husband.present ? {n:1,d:6} : {n:1,d:4};
+      note = 'Umariyyatayn: 1/3 of residue after spouse';
+      hajbNotes.push('<strong>Umariyyatayn Case:</strong> Mother receives 1/3 of the remainder after the spouse\'s share so Father receives twice her share.');
+    } else {
+      // 1/6 if there are children/grandchildren OR 2+ siblings (total count, even if blocked)
+      f = (hasChild || totalSiblingCount >= 2) ? {n:1,d:6} : {n:1,d:3};
+    }
     H.mother.share=f;
     totalFard=addFrac(totalFard,f);
-    assignments.push({id:'mother',label:'Mother',frac:f,type:'fard'});
+    assignments.push({id:'mother',label:'Mother',frac:f,type:'fard',note});
   }
 
-  // FATHER — fixed 1/6 if children exist; otherwise Asaba (handled in step 3)
+  // FATHER — fixed 1/6 if children exist; otherwise pure Asaba (step 3)
   if(H.father.present){
     if(hasSon||hasSonSon){
-      // Father gets fixed 1/6
       H.father.share={n:1,d:6};
       totalFard=addFrac(totalFard,{n:1,d:6});
       assignments.push({id:'father',label:'Father',frac:{n:1,d:6},type:'fard'});
     } else if(hasDaughter||hasSonDaughter){
-      // Father gets 1/6 fixed + residue as Asaba — mark as special
       H.father.share={n:1,d:6};
       totalFard=addFrac(totalFard,{n:1,d:6});
       assignments.push({id:'father',label:'Father',frac:{n:1,d:6},type:'fard+asaba',note:'Gets 1/6 fixed + residue'});
     }
-    // If no children: father is pure Asaba — handled in step 3
   }
 
-  // DAUGHTERS
+  // DAUGHTERS (when no sons)
   if(hasDaughter && !hasSon){
-    // Pure daughters (no sons)
     const d = H.daughter.count;
     const f = d===1 ? {n:1,d:2} : {n:2,d:3};
-    H.daughter.share=reduce({n:f.n,d:f.d*d}); // per daughter
+    H.daughter.share=reduce({n:f.n,d:f.d*d});
     totalFard=addFrac(totalFard,f);
     assignments.push({id:'daughter',label:`Daughter(s) (×${d})`,frac:f,type:'fard',perHead:H.daughter.share,count:d});
   }
 
-  // SON'S DAUGHTERS (when no son, no son's son — get fixed share)
+  // SON'S DAUGHTERS (when no son, no son's son, and not blocked by 2+ daughters)
   if(hasSonDaughter && !hasSon && !hasSonSon){
     const nd = H.son_daughter.count;
-    const f = nd===1 ? {n:1,d:2} : {n:2,d:3};
-    // Exception: if 1 daughter already, son's daughters get 1/6 topping-up
-    const sonDaughterShare = hasDaughter && H.daughter.count>=1 ? {n:1,d:6} : f;
+    // 1/6 takmila (completing 2/3) ONLY when exactly 1 daughter exists
+    const sonDaughterShare = (hasDaughter && H.daughter.count===1) ? {n:1,d:6} : (nd===1 ? {n:1,d:2} : {n:2,d:3});
+    const note = (hasDaughter && H.daughter.count===1) ? '1/6 Takmila (completes 2/3 with 1 daughter)' : '';
     H.son_daughter.share=reduce({n:sonDaughterShare.n,d:sonDaughterShare.d*nd});
     totalFard=addFrac(totalFard,sonDaughterShare);
-    assignments.push({id:'son_daughter',label:`Son's Daughter(s) (×${nd})`,frac:sonDaughterShare,type:'fard',perHead:H.son_daughter.share,count:nd});
+    assignments.push({id:'son_daughter',label:`Son's Daughter(s) (×${nd})`,frac:sonDaughterShare,type:'fard',perHead:H.son_daughter.share,count:nd,note});
   }
 
   // GRANDFATHER (when no father)
@@ -720,8 +756,11 @@ function calculateInheritance(){
       H.grandfather.share={n:1,d:6};
       totalFard=addFrac(totalFard,{n:1,d:6});
       assignments.push({id:'grandfather',label:'Grandfather',frac:{n:1,d:6},type:'fard'});
+    } else if(hasDaughter||hasSonDaughter){
+      H.grandfather.share={n:1,d:6};
+      totalFard=addFrac(totalFard,{n:1,d:6});
+      assignments.push({id:'grandfather',label:'Grandfather',frac:{n:1,d:6},type:'fard+asaba',note:'Gets 1/6 fixed + residue'});
     }
-    // else grandfather takes as Asaba (step 3)
   }
 
   // GRANDMOTHERS (1/6 collectively, if not blocked)
@@ -735,68 +774,85 @@ function calculateInheritance(){
     totalFard=addFrac(totalFard,{n:1,d:6});
   }
 
-  // FULL SISTERS (when no male heir above — Fard)
-  const hasMaleAsabaAbove = H.son.present||H.father.present||H.grandfather.present||
-    (H.son_son.present&&!H.son_son.blocked);
-  if(H.full_sister.present && !H.full_sister.blocked && !H.full_brother.present && !hasMaleAsabaAbove){
-    if(!hasChild){
-      const ns = H.full_sister.count;
-      const f = ns===1 ? {n:1,d:2} : {n:2,d:3};
-      H.full_sister.share=reduce({n:f.n,d:f.d*ns});
-      totalFard=addFrac(totalFard,f);
-      assignments.push({id:'full_sister',label:`Full Sister(s) (×${ns})`,frac:f,type:'fard',perHead:H.full_sister.share,count:ns});
-    }
+  // FULL SISTERS (Fard when no male ascendant/descendant, no female descendant, no full brother)
+  const hasMaleAsabaAbove = H.son.present||H.father.present||(H.grandfather.present&&!H.grandfather.blocked)||hasSonSon;
+  if(H.full_sister.present && !H.full_sister.blocked && !(H.full_brother.present&&!H.full_brother.blocked) && !hasMaleAsabaAbove && !hasChild){
+    const ns = H.full_sister.count;
+    const f = ns===1 ? {n:1,d:2} : {n:2,d:3};
+    H.full_sister.share=reduce({n:f.n,d:f.d*ns});
+    totalFard=addFrac(totalFard,f);
+    assignments.push({id:'full_sister',label:`Full Sister(s) (×${ns})`,frac:f,type:'fard',perHead:H.full_sister.share,count:ns});
   }
 
-  // PATERNAL SISTERS (fard, when no full brother/sister)
-  if(H.pat_sister.present && !H.pat_sister.blocked && !H.full_brother.present && !H.full_sister.present){
-    if(!hasMaleAsabaAbove && !hasChild){
-      const ns = H.pat_sister.count;
-      const f = ns===1 ? {n:1,d:2} : {n:2,d:3};
-      H.pat_sister.share=reduce({n:f.n,d:f.d*ns});
-      totalFard=addFrac(totalFard,f);
-      assignments.push({id:'pat_sister',label:`Paternal Half-Sister(s) (×${ns})`,frac:f,type:'fard',perHead:H.pat_sister.share,count:ns});
-    }
+  // PATERNAL HALF-SISTERS (Fard when no full brother, no male asaba above, no children, no paternal brother)
+  if(H.pat_sister.present && !H.pat_sister.blocked && !(H.full_brother.present&&!H.full_brother.blocked) && !(H.pat_brother.present&&!H.pat_brother.blocked) && !hasMaleAsabaAbove && !hasChild){
+    const ns = H.pat_sister.count;
+    const hasOneFullSis = H.full_sister.present && !H.full_sister.blocked && H.full_sister.count===1;
+    const f = hasOneFullSis ? {n:1,d:6} : (ns===1 ? {n:1,d:2} : {n:2,d:3});
+    const note = hasOneFullSis ? '1/6 Takmila (completes 2/3 with 1 full sister)' : '';
+    H.pat_sister.share=reduce({n:f.n,d:f.d*ns});
+    totalFard=addFrac(totalFard,f);
+    assignments.push({id:'pat_sister',label:`Paternal Half-Sister(s) (×${ns})`,frac:f,type:'fard',perHead:H.pat_sister.share,count:ns,note});
   }
 
-  // MATERNAL HALF-SIBLINGS (each gets 1/6; collectively max 1/3)
-  if(!H.mat_brother.blocked && !H.mat_sister.blocked){
-    const nm = (H.mat_brother.present?H.mat_brother.count:0)+(H.mat_sister.present?H.mat_sister.count:0);
-    if(nm>0 && !hasChild && !H.father.present){
-      const collFrac = nm===1 ? {n:1,d:6} : {n:1,d:3};
-      const perPerson = reduce({n:collFrac.n,d:collFrac.d*nm});
-      if(H.mat_brother.present){H.mat_brother.share=perPerson;assignments.push({id:'mat_brother',label:`Maternal Half-Brother(s) (×${H.mat_brother.count})`,frac:reduce({n:collFrac.n*H.mat_brother.count,d:collFrac.d*nm*H.mat_brother.count}),type:'fard',perHead:perPerson,count:H.mat_brother.count});}
-      if(H.mat_sister.present){H.mat_sister.share=perPerson;assignments.push({id:'mat_sister',label:`Maternal Half-Sister(s) (×${H.mat_sister.count})`,frac:reduce({n:collFrac.n*H.mat_sister.count,d:collFrac.d*nm*H.mat_sister.count}),type:'fard',perHead:perPerson,count:H.mat_sister.count});}
-      totalFard=addFrac(totalFard,collFrac);
+  // MATERNAL HALF-SIBLINGS (1 gets 1/6; 2+ share 1/3 equally regardless of gender)
+  const mbActive = H.mat_brother.present && !H.mat_brother.blocked;
+  const msActive = H.mat_sister.present && !H.mat_sister.blocked;
+  if((mbActive || msActive) && !hasChild && !H.father.present && !(H.grandfather.present&&!H.grandfather.blocked)){
+    const mbCount = mbActive ? H.mat_brother.count : 0;
+    const msCount = msActive ? H.mat_sister.count : 0;
+    const nm = mbCount + msCount;
+    const collFrac = nm===1 ? {n:1,d:6} : {n:1,d:3};
+    const perPerson = reduce({n:collFrac.n, d:collFrac.d*nm});
+    if(mbActive){
+      const groupFrac = reduce({n:collFrac.n*mbCount, d:collFrac.d*nm});
+      H.mat_brother.share = perPerson;
+      assignments.push({id:'mat_brother',label:`Maternal Half-Brother(s) (×${mbCount})`,frac:groupFrac,type:'fard',perHead:perPerson,count:mbCount});
     }
+    if(msActive){
+      const groupFrac = reduce({n:collFrac.n*msCount, d:collFrac.d*nm});
+      H.mat_sister.share = perPerson;
+      assignments.push({id:'mat_sister',label:`Maternal Half-Sister(s) (×${msCount})`,frac:groupFrac,type:'fard',perHead:perPerson,count:msCount});
+    }
+    totalFard=addFrac(totalFard,collFrac);
   }
 
   // -------------------------------------------------------
-  // STEP 3: ASABA (Residual) Distribution
+  // STEP 3: ASABA (Residual) / AWL / RADD Distribution
   // -------------------------------------------------------
-  const residue = {n: 1*totalFard.d - totalFard.n, d: totalFard.d};
+  const residue = reduce({n: 1*totalFard.d - totalFard.n, d: totalFard.d});
   const residueDecimal = fracToDecimal(residue);
   let asabaAssignments = [];
 
-  if(residueDecimal > 0.0001){
-    // Sons (+ daughters in 2:1 ratio with sons)
+  if(residueDecimal < -0.000001){
+    // AWL (Proportional Reduction): fixed shares exceed 100%
+    assignments.forEach(a=>{
+      const scaled = divFrac(a.frac, totalFard);
+      a.frac = scaled;
+      if(a.count && a.count > 1){
+        a.perHead = reduce({n:scaled.n, d:scaled.d*a.count});
+        H[a.id].share = a.perHead;
+      } else {
+        H[a.id].share = scaled;
+      }
+      a.note = (a.note ? a.note + ' · ' : '') + `Reduced proportionally by Awl (from base ${totalFard.d} to ${totalFard.n})`;
+    });
+    hajbNotes.push(`<strong>Awl (Proportional Reduction) Applied:</strong> Sum of fixed shares was ${fracToStr(totalFard)} (&gt;1). Every Fard share was reduced proportionally so total = 100%.`);
+  }
+  else if(residueDecimal > 0.000001){
+    // Sons (+ daughters in 2:1 ratio)
     if(hasSon){
       const ns = H.son.count;
       const nd = hasDaughter ? H.daughter.count : 0;
-      const maleParts = ns * 2;
-      const femaleParts = nd;
-      const totalParts = maleParts + femaleParts;
-
-      const sonShare = reduce({n:residue.n*maleParts,d:residue.d*totalParts});
+      const totalParts = ns * 2 + nd;
+      const sonShare = reduce({n:residue.n*ns*2,d:residue.d*totalParts});
       const perSon = reduce({n:sonShare.n,d:sonShare.d*ns});
       H.son.share=perSon;
       asabaAssignments.push({id:'son',label:`Son(s) (×${ns})`,frac:sonShare,type:'asaba',perHead:perSon,count:ns});
-
       if(hasDaughter){
-        const daughterShare=reduce({n:residue.n*femaleParts,d:residue.d*totalParts});
+        const daughterShare=reduce({n:residue.n*nd,d:residue.d*totalParts});
         const perDaughter=reduce({n:daughterShare.n,d:daughterShare.d*nd});
         H.daughter.share=perDaughter;
-        // Update existing daughter assignment or add
         const dIdx=assignments.findIndex(a=>a.id==='daughter');
         if(dIdx>=0) assignments.splice(dIdx,1);
         asabaAssignments.push({id:'daughter',label:`Daughter(s) (×${nd})`,frac:daughterShare,type:'asaba+2:1',perHead:perDaughter,count:nd});
@@ -817,7 +873,7 @@ function calculateInheritance(){
         H.son_daughter.share=perSD;
         const sdi=assignments.findIndex(a=>a.id==='son_daughter');
         if(sdi>=0) assignments.splice(sdi,1);
-        asabaAssignments.push({id:'son_daughter',label:`Son's Daughter(s) (×${nd2})`,frac:sdShare,type:'asaba',perHead:perSD,count:nd2});
+        asabaAssignments.push({id:'son_daughter',label:`Son's Daughter(s) (×${nd2})`,frac:sdShare,type:'asaba+2:1',perHead:perSD,count:nd2});
       }
     }
     // Father (pure asaba when no children)
@@ -825,25 +881,28 @@ function calculateInheritance(){
       H.father.share=residue;
       asabaAssignments.push({id:'father',label:'Father',frac:residue,type:'asaba'});
     }
-    // Father + daughters: father gets residue after 1/6 fard (already assigned above)
+    // Father + daughters/son's daughters: father gets 1/6 fixed + residue
     else if(H.father.present && (hasDaughter||hasSonDaughter)){
-      // Re-check remaining residue after daughters' fard
-      const fatherFardIdx=assignments.findIndex(a=>a.id==='father');
-      if(fatherFardIdx>=0){
-        // Recalculate residue
-        const res2=reduce({n:1*totalFard.d-totalFard.n,d:totalFard.d});
-        H.father.share=addFrac({n:1,d:6},res2);
-        assignments[fatherFardIdx].label='Father (1/6 + residue)';
-        assignments[fatherFardIdx].frac=H.father.share;
-        assignments[fatherFardIdx].type='fard+asaba';
+      const fi=assignments.findIndex(a=>a.id==='father');
+      if(fi>=0){
+        H.father.share=addFrac({n:1,d:6},residue);
+        assignments[fi].label='Father (1/6 + residue)';
+        assignments[fi].frac=H.father.share;
+        assignments[fi].type='fard+asaba';
       }
     }
-    // Grandfather (when no father, no sons)
+    // Grandfather (when no father, no sons/son's sons)
     else if(H.grandfather.present && !H.grandfather.blocked && !H.father.present && !hasSon && !hasSonSon){
-      H.grandfather.share=residue;
       const gi=assignments.findIndex(a=>a.id==='grandfather');
-      if(gi>=0) assignments.splice(gi,1);
-      asabaAssignments.push({id:'grandfather',label:'Grandfather',frac:residue,type:'asaba'});
+      if(gi>=0){
+        H.grandfather.share=addFrac({n:1,d:6},residue);
+        assignments[gi].label='Grandfather (1/6 + residue)';
+        assignments[gi].frac=H.grandfather.share;
+        assignments[gi].type='fard+asaba';
+      } else {
+        H.grandfather.share=residue;
+        asabaAssignments.push({id:'grandfather',label:'Grandfather',frac:residue,type:'asaba'});
+      }
     }
     // Full Brothers + Full Sisters as Asaba (2:1)
     else if(H.full_brother.present && !H.full_brother.blocked){
@@ -860,10 +919,19 @@ function calculateInheritance(){
         H.full_sister.share=perS;
         const si=assignments.findIndex(a=>a.id==='full_sister');
         if(si>=0) assignments.splice(si,1);
-        asabaAssignments.push({id:'full_sister',label:`Full Sister(s) (×${ns})`,frac:sShare,type:'asaba',perHead:perS,count:ns});
+        asabaAssignments.push({id:'full_sister',label:`Full Sister(s) (×${ns})`,frac:sShare,type:'asaba+2:1',perHead:perS,count:ns});
       }
     }
-    // Paternal brothers (when no full brothers)
+    // Full sisters with daughters — Asaba ma'a al-ghayr
+    else if(fullSisterAsabaWithDaughters){
+      const ns=H.full_sister.count;
+      const perSis=reduce({n:residue.n,d:residue.d*ns});
+      H.full_sister.share=perSis;
+      const si=assignments.findIndex(a=>a.id==='full_sister');
+      if(si>=0) assignments.splice(si,1);
+      asabaAssignments.push({id:'full_sister',label:`Full Sister(s) with daughters (×${ns})`,frac:residue,type:'asaba',perHead:perSis,count:ns});
+    }
+    // Paternal brothers (+ paternal sisters in 2:1)
     else if(H.pat_brother.present && !H.pat_brother.blocked){
       const nb=H.pat_brother.count;
       const ns=H.pat_sister.present&&!H.pat_sister.blocked?H.pat_sister.count:0;
@@ -878,35 +946,37 @@ function calculateInheritance(){
         H.pat_sister.share=perS;
         const si=assignments.findIndex(a=>a.id==='pat_sister');
         if(si>=0) assignments.splice(si,1);
-        asabaAssignments.push({id:'pat_sister',label:`Paternal Half-Sister(s) (×${ns})`,frac:sShare,type:'asaba',perHead:perS,count:ns});
+        asabaAssignments.push({id:'pat_sister',label:`Paternal Half-Sister(s) (×${ns})`,frac:sShare,type:'asaba+2:1',perHead:perS,count:ns});
       }
     }
-    // Full sisters with daughters — Asaba bil-Ghair
-    else if(H.full_sister.present && !H.full_sister.blocked && (hasDaughter||hasSonDaughter) && !hasSon && !hasSonSon){
-      const ns=H.full_sister.count;
+    // Paternal sisters with daughters — Asaba ma'a al-ghayr (when no full brother/sister)
+    else if(H.pat_sister.present && !H.pat_sister.blocked && hasFemaleDescendant && !(H.full_sister.present&&!H.full_sister.blocked)){
+      const ns=H.pat_sister.count;
       const perSis=reduce({n:residue.n,d:residue.d*ns});
-      H.full_sister.share=perSis;
-      const si=assignments.findIndex(a=>a.id==='full_sister');
+      H.pat_sister.share=perSis;
+      const si=assignments.findIndex(a=>a.id==='pat_sister');
       if(si>=0) assignments.splice(si,1);
-      asabaAssignments.push({id:'full_sister',label:`Full Sister(s) with daughters (×${ns})`,frac:residue,type:'asaba',perHead:perSis,count:ns});
+      asabaAssignments.push({id:'pat_sister',label:`Paternal Half-Sister(s) with daughters (×${ns})`,frac:residue,type:'asaba',perHead:perSis,count:ns});
     }
-    // No Asaba: apply Radd to Fard heirs (excluding spouse)
+    // No Asaba: apply exact-fraction Radd to Fard heirs (excluding spouse)
     else {
       const radHeirs = assignments.filter(a=>a.id!=='husband'&&a.id!=='wife');
       if(radHeirs.length>0){
-        const radDenom = radHeirs.reduce((s,a)=>s+fracToDecimal(a.frac),0);
+        const radSum = radHeirs.reduce((s,a)=>addFrac(s,a.frac), {n:0,d:1});
         radHeirs.forEach(a=>{
-          const ratio=fracToDecimal(a.frac)/radDenom;
-          const origShare=fracToDecimal(a.frac);
-          const newShare=origShare+(residueDecimal*ratio);
-          const ai=assignments.findIndex(x=>x.id===a.id);
-          if(ai>=0){
-            assignments[ai].frac=reduce({n:Math.round(newShare*1000),d:1000});
-            assignments[ai].type='fard+radd';
-            assignments[ai].note='Share increased by Radd';
+          const extra = mulFrac(residue, divFrac(a.frac, radSum));
+          const newShare = addFrac(a.frac, extra);
+          a.frac = newShare;
+          if(a.count && a.count > 1){
+            a.perHead = reduce({n:newShare.n, d:newShare.d*a.count});
+            H[a.id].share = a.perHead;
+          } else {
+            H[a.id].share = newShare;
           }
+          a.type = 'fard+radd';
+          a.note = (a.note ? a.note + ' · ' : '') + 'Share increased by Radd';
         });
-        hajbNotes.push('<strong>Radd Applied:</strong> No Asaba heirs — surplus returned proportionally to Fard heirs (excluding spouse).');
+        hajbNotes.push('<strong>Radd (Return) Applied:</strong> No Asaba heirs — surplus returned proportionally to Fard heirs (excluding spouse).');
       }
     }
   }
@@ -967,7 +1037,7 @@ function renderResults(allAssignments, hajbNotes, estate){
   // Blocked heirs
   const blockedHeirs = HEIR_DEFS.filter(h=>{
     const hd=document.getElementById(`chk_${h.id}`);
-    return hd&&hd.checked&&(h.id==='husband'?false:true)&&!allAssignments.find(a=>a.id===h.id);
+    return hd && hd.checked && !allAssignments.find(a=>a.id===h.id);
   });
   if(blockedHeirs.length>0){
     hr.innerHTML+=`<div style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)"><i class="fas fa-ban" style="color:var(--accent-red)"></i> Not inheriting (blocked): ${blockedHeirs.map(h=>h.label).join(', ')}</div>`;

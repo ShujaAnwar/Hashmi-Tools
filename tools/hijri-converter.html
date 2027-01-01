@@ -926,12 +926,13 @@ function initSelects() {
 let lastGResult=null, lastHResult=null;
 
 function convertGToH() {
-  const gDay   = parseInt(document.getElementById('g_day').value)||1;
+  let gDay     = parseInt(document.getElementById('g_day').value)||1;
   const gMonth = parseInt(document.getElementById('g_month').value)||1;
   const gYear  = parseInt(document.getElementById('g_year').value)||2025;
   const maxDay = gregMonthLength(gMonth, gYear);
-  if(gDay > maxDay) { document.getElementById('g_day').value = maxDay; }
+  if(gDay > maxDay) { gDay = maxDay; document.getElementById('g_day').value = maxDay; }
   populateDays('g_day', maxDay);
+  document.getElementById('g_day').value = gDay;
 
   const h = gregorianToHijri(gDay, gMonth, gYear);
   lastGResult = h;
@@ -944,11 +945,13 @@ function convertGToH() {
 }
 
 function convertHToG() {
-  const hDay   = parseInt(document.getElementById('h_day').value)||1;
+  let hDay     = parseInt(document.getElementById('h_day').value)||1;
   const hMonth = parseInt(document.getElementById('h_month').value)||1;
   const hYear  = parseInt(document.getElementById('h_year').value)||1446;
   const maxDay = hijriMonthLength(hMonth, hYear);
+  if(hDay > maxDay) { hDay = maxDay; document.getElementById('h_day').value = maxDay; }
   populateDays('h_day', maxDay);
+  document.getElementById('h_day').value = hDay;
 
   const g = hijriToGregorian(hDay, hMonth, hYear);
   lastHResult = g;
@@ -1002,6 +1005,7 @@ function setToday() {
   populateDays('g_day', gregMonthLength(today.getMonth()+1, today.getFullYear()));
   convertGToH();
   const h = gregorianToHijri(today.getDate(), today.getMonth()+1, today.getFullYear());
+  populateDays('h_day', hijriMonthLength(h.month, h.year));
   document.getElementById('h_day').value   = h.day;
   document.getElementById('h_month').value = h.month;
   document.getElementById('h_year').value  = h.year;
@@ -1075,7 +1079,7 @@ function renderCalendar() {
   for(let i=0;i<startDow;i++){
     const hDay = prevLen - startDow + 1 + i;
     const gObj = hijriToGregorian(hDay, prevHM, prevHY);
-    addCalCell(grid, hDay, gObj, false, false, false);
+    addCalCell(grid, hDay, prevHM, gObj, false, false, false);
   }
 
   // Current month days
@@ -1083,7 +1087,7 @@ function renderCalendar() {
     const gObj=hijriToGregorian(hd, calHijriMonth, calHijriYear);
     const isToday=(todayH.day===hd && todayH.month===calHijriMonth && todayH.year===calHijriYear);
     const hasEvent=eventDays.has(hd);
-    addCalCell(grid, hd, gObj, true, isToday, hasEvent);
+    addCalCell(grid, hd, calHijriMonth, gObj, true, isToday, hasEvent);
   }
 
   // Next month padding
@@ -1093,21 +1097,21 @@ function renderCalendar() {
   const nextHY = calHijriMonth===12 ? calHijriYear+1 : calHijriYear;
   for(let i=1;i<=remaining;i++){
     const gObj=hijriToGregorian(i, nextHM, nextHY);
-    addCalCell(grid, i, gObj, false, false, false);
+    addCalCell(grid, i, nextHM, gObj, false, false, false);
   }
 }
 
-function addCalCell(grid, hDay, gObj, current, isToday, hasEvent) {
+function addCalCell(grid, hDay, hMonth, gObj, current, isToday, hasEvent) {
   const el=document.createElement('div');
   el.className='cal-day'+(current?'':' other-month')+(isToday?' today':'')+(hasEvent?' has-event':'');
   el.innerHTML=`<div class="gregorian-day">${gObj.day}</div><div class="hijri-day">${hDay}</div>`;
-  el.title=`${gObj.day} ${GREG_MONTHS[gObj.month-1]} ${gObj.year} / ${hDay} ${HIJRI_MONTHS[calHijriMonth-1]}`;
+  el.title=`${gObj.day} ${GREG_MONTHS[gObj.month-1]} ${gObj.year} / ${hDay} ${HIJRI_MONTHS[hMonth-1]}`;
   el.onclick=()=>{
     document.getElementById('g_day').value   = gObj.day;
     document.getElementById('g_month').value = gObj.month;
     document.getElementById('g_year').value  = gObj.year;
     convertGToH();
-    showToast(`📅 ${gObj.day} ${GREG_MONTHS[gObj.month-1]} / ${hDay} ${HIJRI_MONTHS[calHijriMonth-1]}`);
+    showToast(`📅 ${gObj.day} ${GREG_MONTHS[gObj.month-1]} / ${hDay} ${HIJRI_MONTHS[hMonth-1]}`);
   };
   grid.appendChild(el);
 }

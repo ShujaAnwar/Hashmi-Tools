@@ -553,24 +553,24 @@
 
   <script src="../js/main.js"></script>
   <script>
-  // FBR Tax Slabs 2024-25 — Salaried Persons
+  // Official FBR Tax Year 2025 (FY 2024-25) — Salaried Persons (max 35% + Sec 4AB 10% surcharge > ₨10M)
   const SALARIED_SLABS = [
     { min: 0, max: 600000, rate: 0, fixed: 0, label: 'Up to ₨600,000' },
     { min: 600001, max: 1200000, rate: 0.05, fixed: 0, label: '₨600,001 – ₨1,200,000' },
-    { min: 1200001, max: 2400000, rate: 0.15, fixed: 30000, label: '₨1,200,001 – ₨2,400,000' },
-    { min: 2400001, max: 3600000, rate: 0.25, fixed: 210000, label: '₨2,400,001 – ₨3,600,000' },
-    { min: 3600001, max: 6000000, rate: 0.30, fixed: 510000, label: '₨3,600,001 – ₨6,000,000' },
-    { min: 6000001, max: 12000000, rate: 0.35, fixed: 1230000, label: '₨6,000,001 – ₨12,000,000' },
-    { min: 12000001, max: Infinity, rate: 0.39, fixed: 3330000, label: 'Above ₨12,000,000' },
+    { min: 1200001, max: 2200000, rate: 0.15, fixed: 30000, label: '₨1,200,001 – ₨2,200,000' },
+    { min: 2200001, max: 3200000, rate: 0.25, fixed: 180000, label: '₨2,200,001 – ₨3,200,000' },
+    { min: 3200001, max: 4100000, rate: 0.30, fixed: 430000, label: '₨3,200,001 – ₨4,100,000' },
+    { min: 4100001, max: Infinity, rate: 0.35, fixed: 700000, label: 'Above ₨4,100,000' },
   ];
 
+  // Official FBR Tax Year 2025 (FY 2024-25) & 2026 (FY 2025-26) — Business / AOP
   const BUSINESS_SLABS = [
     { min: 0, max: 600000, rate: 0, fixed: 0, label: 'Up to ₨600,000' },
     { min: 600001, max: 1200000, rate: 0.15, fixed: 0, label: '₨600,001 – ₨1,200,000' },
     { min: 1200001, max: 1600000, rate: 0.20, fixed: 90000, label: '₨1,200,001 – ₨1,600,000' },
-    { min: 1600001, max: 3200000, rate: 0.25, fixed: 170000, label: '₨1,600,001 – ₨3,200,000' },
-    { min: 3200001, max: 5600000, rate: 0.30, fixed: 570000, label: '₨3,200,001 – ₨5,600,000' },
-    { min: 5600001, max: Infinity, rate: 0.35, fixed: 1290000, label: 'Above ₨5,600,000' },
+    { min: 1600001, max: 3200000, rate: 0.30, fixed: 170000, label: '₨1,600,001 – ₨3,200,000' },
+    { min: 3200001, max: 5600000, rate: 0.40, fixed: 650000, label: '₨3,200,001 – ₨5,600,000' },
+    { min: 5600001, max: Infinity, rate: 0.45, fixed: 1610000, label: 'Above ₨5,600,000' },
   ];
 
   let currentTaxType = 'salaried';
@@ -624,53 +624,61 @@
 
   function getAnnualIncome() {
     if (currentIncomeMode === 'monthly') {
-      return (parseFloat(document.getElementById('monthlySalaryInput').value) || 0) * 12;
+      return Math.max(0, (parseFloat(document.getElementById('monthlySalaryInput').value) || 0) * 12);
     }
-    return parseFloat(document.getElementById('annualIncome').value) || 0;
+    return Math.max(0, parseFloat(document.getElementById('annualIncome').value) || 0);
   }
 
   function calculateTax() {
     const grossIncome = getAnnualIncome();
-    if (!grossIncome) return;
-
     let taxableIncome = grossIncome;
     const slabs = currentTaxType === 'salaried' ? SALARIED_SLABS : BUSINESS_SLABS;
 
     // Deductions
-    if (document.getElementById('hasMedical').checked) taxableIncome -= Math.min(grossIncome * 0.1, grossIncome);
-    if (document.getElementById('hasZakat').checked) {
-      const zakatPaid = parseFloat(document.getElementById('zakatPaid').value) || 0;
+    if (grossIncome > 0 && document.getElementById('hasMedical').checked) {
+      taxableIncome -= grossIncome * 0.10; // Clause 139: up to 10% of basic salary exempt
+    }
+    if (grossIncome > 0 && document.getElementById('hasZakat').checked) {
+      const zakatPaid = Math.max(0, parseFloat(document.getElementById('zakatPaid').value) || 0);
       taxableIncome -= zakatPaid;
     }
     taxableIncome = Math.max(0, taxableIncome);
 
-    // Calculate tax
+    // Calculate slab tax (exact base threshold, no off-by-one on first slab)
     let tax = 0;
-    let slabUsed = null;
+    let slabUsed = slabs[0];
     for (const slab of slabs) {
-      if (taxableIncome > slab.min - 1 && taxableIncome <= slab.max) {
-        tax = slab.fixed + (taxableIncome - slab.min + 1) * slab.rate;
+      const base = slab.min === 0 ? 0 : slab.min - 1;
+      if (taxableIncome >= slab.min && taxableIncome <= slab.max) {
+        tax = slab.fixed + Math.max(0, taxableIncome - base) * slab.rate;
         slabUsed = slab;
         break;
       }
     }
 
-    // Non-filer surcharge
-    if (!isFiler) tax *= 1.25;
+    // Section 4AB Surcharge: 10% on tax payable if taxable income exceeds PKR 10,000,000 (FY 2024-25)
+    let surcharge = 0;
+    if (taxableIncome > 10000000 && tax > 0) {
+      surcharge = tax * 0.10;
+      tax += surcharge;
+    }
 
     const annualTax = Math.round(tax);
     const monthlyTax = Math.round(tax / 12);
     const netMonthly = Math.round((grossIncome - tax) / 12);
-    const effectiveRate = grossIncome > 0 ? ((tax / grossIncome) * 100).toFixed(2) : 0;
+    const effectiveRate = grossIncome > 0 ? ((tax / grossIncome) * 100).toFixed(2) : '0.00';
 
     document.getElementById('annualTaxDue').textContent = '₨' + annualTax.toLocaleString();
-    document.getElementById('effectiveRateDisplay').textContent = `Effective Rate: ${effectiveRate}%`;
-    document.getElementById('resGross').textContent = '₨' + grossIncome.toLocaleString();
-    document.getElementById('resTaxable').textContent = '₨' + taxableIncome.toLocaleString();
+    let rateLabel = `Effective Rate: ${effectiveRate}%`;
+    if (surcharge > 0) rateLabel += ` (incl. 10% Sec. 4AB surcharge: ₨${Math.round(surcharge).toLocaleString()})`;
+    if (!isFiler) rateLabel += ' · Annual slabs same; non-filers face higher withholding taxes on transactions';
+    document.getElementById('effectiveRateDisplay').textContent = rateLabel;
+    document.getElementById('resGross').textContent = '₨' + Math.round(grossIncome).toLocaleString();
+    document.getElementById('resTaxable').textContent = '₨' + Math.round(taxableIncome).toLocaleString();
     document.getElementById('resAnnualTax').textContent = '₨' + annualTax.toLocaleString();
     document.getElementById('resMonthlyTax').textContent = '₨' + monthlyTax.toLocaleString();
     document.getElementById('resNetMonthly').textContent = '₨' + netMonthly.toLocaleString();
-    document.getElementById('resTaxSlab').textContent = slabUsed ? `${Math.round(slabUsed.rate * 100)}% Slab` : 'Exempt';
+    document.getElementById('resTaxSlab').textContent = slabUsed && slabUsed.rate > 0 ? `${Math.round(slabUsed.rate * 100)}% Slab` : 'Exempt';
 
     // Chart
     const ctx = document.getElementById('taxChart').getContext('2d');
@@ -679,35 +687,45 @@
       type: 'doughnut',
       data: {
         labels: ['Tax', 'Net Income'],
-        datasets: [{ data: [annualTax, grossIncome - annualTax], backgroundColor: ['#ef4444','#10b981'], borderColor: 'transparent' }]
+        datasets: [{ data: grossIncome > 0 ? [annualTax, Math.max(0, grossIncome - annualTax)] : [0, 1], backgroundColor: ['#ef4444','#10b981'], borderColor: 'transparent' }]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } } } }
     });
 
-    // Slab breakdown
+    // Slab breakdown (exact portion inside each slab)
     const breakdownEl = document.getElementById('slabBreakdown');
-    breakdownEl.innerHTML = slabs.filter(s => taxableIncome > s.min - 1).map(s => {
-      const taxable = Math.min(taxableIncome, s.max) - s.min + 1;
-      const tax = taxable * s.rate;
+    const activeSlabs = taxableIncome === 0 ? [slabs[0]] : slabs.filter(s => taxableIncome > (s.min === 0 ? -1 : s.min - 1));
+    breakdownEl.innerHTML = activeSlabs.map(s => {
+      const base = s.min === 0 ? 0 : s.min - 1;
+      const portion = Math.max(0, Math.min(taxableIncome, s.max) - base);
+      const slabTax = portion * s.rate;
       const isActive = slabUsed && s.min === slabUsed.min;
       return `
         <div style="padding:10px 12px;background:${isActive ? 'rgba(99,102,241,0.1)' : 'var(--bg-glass)'};border:1px solid ${isActive ? 'rgba(99,102,241,0.3)' : 'var(--border-glass)'};border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;flex-wrap:wrap;gap:8px;">
           <span style="color:var(--text-secondary);">${s.label}</span>
-          <span><strong style="color:${isActive ? 'var(--accent-purple)' : 'var(--text-primary)'};">${Math.round(s.rate * 100)}%</strong><span style="color:var(--text-muted);margin-left:8px;">Tax: ₨${Math.round(Math.max(0,tax)).toLocaleString()}</span></span>
+          <span><strong style="color:${isActive ? 'var(--accent-purple)' : 'var(--text-primary)'};">${Math.round(s.rate * 100)}%</strong><span style="color:var(--text-muted);margin-left:8px;">Tax: ₨${Math.round(slabTax).toLocaleString()}</span></span>
         </div>
       `;
     }).join('');
+    if (surcharge > 0) {
+      breakdownEl.innerHTML += `
+        <div style="padding:10px 12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;flex-wrap:wrap;gap:8px;">
+          <span style="color:var(--text-secondary);">Section 4AB Surcharge (Taxable Income &gt; ₨10M)</span>
+          <span><strong style="color:var(--accent-amber);">10%</strong><span style="color:var(--text-muted);margin-left:8px;">Tax: ₨${Math.round(surcharge).toLocaleString()}</span></span>
+        </div>
+      `;
+    }
   }
 
   function renderSlabsTable() {
     const slabs = currentTaxType === 'salaried' ? SALARIED_SLABS : BUSINESS_SLABS;
-    document.getElementById('slabsHeader').innerHTML = `<i class="fas fa-table"></i> FBR Tax Slabs 2024-25 — ${currentTaxType === 'salaried' ? 'Salaried Persons' : 'Business / AOP'}`;
+    document.getElementById('slabsHeader').innerHTML = `<i class="fas fa-table"></i> FBR Tax Slabs FY 2024-25 — ${currentTaxType === 'salaried' ? 'Salaried Persons' : 'Business / AOP'}`;
     document.getElementById('taxSlabsBody').innerHTML = slabs.map(s => `
       <tr>
         <td>${s.label}</td>
         <td><strong>${Math.round(s.rate * 100)}%</strong></td>
         <td>₨${s.fixed.toLocaleString()}</td>
-        <td>₨${(s.min - 1).toLocaleString()}</td>
+        <td>₨${(s.min === 0 ? 0 : s.min - 1).toLocaleString()}</td>
       </tr>
     `).join('');
   }
@@ -715,7 +733,7 @@
   function shareTax() {
     const tax = document.getElementById('annualTaxDue')?.textContent;
     const net = document.getElementById('resNetMonthly')?.textContent;
-    const text = `Pakistan Income Tax 2024-25 (from HashmiTools.com):\n💰 Annual Tax: ${tax}\n🏦 Monthly Take-Home: ${net}\n\nCalculate yours: https://www.hashmitools.com/tools/pakistan-tax.html`;
+    const text = `Pakistan Income Tax FY 2024-25 (from HashmiTools.com):\n💰 Annual Tax: ${tax}\n🏦 Monthly Take-Home: ${net}\n\nCalculate yours: https://www.hashmitools.com/tools/pakistan-tax.html`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   }
 

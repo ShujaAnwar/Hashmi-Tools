@@ -498,27 +498,54 @@
 
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
+  function getLocalTodayStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function parseLocalDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function utcDayDiff(a, b) {
+    const ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((ub - ua) / (1000 * 60 * 60 * 24));
+  }
+
+  function ordinal(n) {
+    const mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 13) return n + 'th';
+    switch (n % 10) {
+      case 1: return n + 'st';
+      case 2: return n + 'nd';
+      case 3: return n + 'rd';
+      default: return n + 'th';
+    }
+  }
+
   function setToday() {
-    document.getElementById('targetDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('targetDate').value = getLocalTodayStr();
     calculateAge();
   }
 
   // Init max date and default target
   window.addEventListener('load', () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalTodayStr();
     document.getElementById('dob').max = today;
     document.getElementById('targetDate').value = today;
   });
 
   function calculateAge() {
     const dobStr = document.getElementById('dob').value;
-    const targetStr = document.getElementById('targetDate').value || new Date().toISOString().split('T')[0];
+    const targetStr = document.getElementById('targetDate').value || getLocalTodayStr();
     if (!dobStr) return;
 
-    const dob = new Date(dobStr);
-    const target = new Date(targetStr);
+    const dob = parseLocalDate(dobStr);
+    const target = parseLocalDate(targetStr);
 
-    if (dob > target) {
+    if (utcDayDiff(dob, target) < 0) {
       HashmiTools.showToast('Date of birth cannot be in the future!', 'error');
       return;
     }
@@ -535,8 +562,8 @@
     }
     if (months < 0) { months += 12; years--; }
 
-    // Total calculations
-    const totalDays = Math.floor((target - dob) / (1000*60*60*24));
+    // Total calculations (DST-safe UTC day diff)
+    const totalDays = utcDayDiff(dob, target);
     const totalWeeks = Math.floor(totalDays / 7);
     const totalHours = totalDays * 24;
     const totalMinutes = totalHours * 60;
@@ -554,11 +581,14 @@
       if ((m === sm && d >= sd) || (m === em && d <= ed)) { zodiac = z.sign; break; }
     }
 
-    // Next birthday
+    // Next birthday (handles today === birthday properly)
+    const isBirthdayToday = target.getMonth() === dob.getMonth() && target.getDate() === dob.getDate();
     let nextBirthday = new Date(target.getFullYear(), dob.getMonth(), dob.getDate());
-    if (nextBirthday <= target) nextBirthday = new Date(target.getFullYear() + 1, dob.getMonth(), dob.getDate());
-    const daysToNext = Math.ceil((nextBirthday - target) / (1000*60*60*24));
-    const bdMsg = daysToNext === 0 ? '🎉 Happy Birthday! Today is your birthday!' : `${daysToNext} days until your ${years + 1}th birthday! 🎂`;
+    if (utcDayDiff(target, nextBirthday) < 0) nextBirthday = new Date(target.getFullYear() + 1, dob.getMonth(), dob.getDate());
+    const daysToNext = isBirthdayToday ? 0 : utcDayDiff(target, nextBirthday);
+    const bdMsg = isBirthdayToday
+      ? '🎉 Happy Birthday! Today is your birthday!'
+      : `${daysToNext} day${daysToNext === 1 ? '' : 's'} until your ${ordinal(years + 1)} birthday! 🎂`;
 
     // Update UI
     document.getElementById('ageResults').style.display = 'block';
@@ -577,8 +607,8 @@
     const funFacts = [
       `❤️ Your heart has beaten approximately <strong>${(totalDays * 100000).toLocaleString()}</strong> times!`,
       `🫁 You've taken about <strong>${(totalDays * 17280).toLocaleString()}</strong> breaths!`,
-      `😴 You've slept for about <strong>${Math.round(totalDays * 8 / 24)}</strong> years!`,
-      `🌍 Earth has traveled <strong>${(totalDays * 2.5).toLocaleString()}M km</strong> around the Sun since your birth!`,
+      `😴 You've slept for about <strong>${(totalDays * 8 / 24 / 365.25).toFixed(1)}</strong> years!`,
+      `🌍 Earth has traveled <strong>${(totalDays * 2.57).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}M km</strong> around the Sun since your birth!`,
     ];
     document.getElementById('funFacts').innerHTML = `
       <h4 style="font-size:0.875rem;font-weight:700;margin-bottom:10px;">🎉 Fun Facts About Your Life</h4>
@@ -603,13 +633,14 @@
     ];
     document.getElementById('milestonesGrid').innerHTML = milestones.map(m => {
       const milestoneDate = new Date(dob.getFullYear() + m.age, dob.getMonth(), dob.getDate());
-      const isPast = milestoneDate <= target;
-      const daysAway = Math.abs(Math.ceil((milestoneDate - target) / (1000*60*60*24)));
+      const diffDays = utcDayDiff(target, milestoneDate);
+      const isPast = diffDays <= 0;
+      const daysAway = Math.abs(diffDays);
       return `
         <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:${isPast ? 'rgba(34,197,94,0.08)' : 'var(--bg-glass)'};border:1px solid ${isPast ? 'rgba(34,197,94,0.2)' : 'var(--border-glass)'};border-radius:8px;font-size:0.85rem;">
           <span style="font-size:1.2rem;">${isPast ? '✅' : '⏳'}</span>
           <span style="flex:1;font-weight:600;">${m.label} (Age ${m.age})</span>
-          <span style="color:var(--text-muted);font-size:0.78rem;">${isPast ? `${daysAway.toLocaleString()} days ago` : `in ${daysAway.toLocaleString()} days`}</span>
+          <span style="color:var(--text-muted);font-size:0.78rem;">${diffDays === 0 ? 'Today!' : isPast ? `${daysAway.toLocaleString()} days ago` : `in ${daysAway.toLocaleString()} days`}</span>
         </div>
       `;
     }).join('');

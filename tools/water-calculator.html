@@ -668,8 +668,8 @@ function calculate(){
   base = Math.round(base / 50) * 50; // round to 50ml
 
   const litres     = (base/1000).toFixed(1);
-  const glasses250 = Math.round(base/250);
-  const glasses300 = Math.round(base/300);
+  const glasses250 = Math.max(1, Math.round(base/250));
+  const glasses300 = Math.max(1, Math.round(base/300));
   targetGlasses    = glasses250;
 
   document.getElementById('resultsArea').classList.remove('hidden');

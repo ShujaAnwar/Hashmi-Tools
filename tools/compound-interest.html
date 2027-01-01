@@ -372,36 +372,37 @@ function updateDisps(){
 
 function calc(){
   updateDisps();
-  const P=parseFloat(document.getElementById('principal').value)||0;
-  const r=parseFloat(document.getElementById('rate').value)/100;
-  const t=parseInt(document.getElementById('years').value)||1;
-  const mc=parseFloat(document.getElementById('monthlyContrib').value)||0;
+  const P=Math.max(0,parseFloat(document.getElementById('principal').value)||0);
+  const rPct=Math.max(0,parseFloat(document.getElementById('rate').value)||0);
+  const r=rPct/100;
+  const t=Math.max(1,parseInt(document.getElementById('years').value)||1);
+  const mc=Math.max(0,parseFloat(document.getElementById('monthlyContrib').value)||0);
   const n=parseInt(document.getElementById('freq').value)||12;
   sym2=document.getElementById('sym').value;
 
-  // A = P(1 + r/n)^(nt) + PMT * [((1+r/n)^(nt)-1)/(r/n)]
-  const rate_per_period=r/n;
-  const periods=n*t;
-  const fv_principal=P*Math.pow(1+rate_per_period,periods);
-  const fv_contrib=mc>0?mc*(Math.pow(1+rate_per_period,periods)-1)/rate_per_period:0;
+  // Equivalent effective monthly rate matching nominal rate r compounded n times/year
+  const rm=r===0?0:Math.pow(1+r/n,n/12)-1;
+  const totalMonths=12*t;
+  const fv_principal=P*Math.pow(1+r/n,n*t);
+  const fv_contrib=mc>0?(rm===0?mc*totalMonths:mc*(Math.pow(1+rm,totalMonths)-1)/rm):0;
   const finalAmt=fv_principal+fv_contrib;
-  const totalContrib=mc*12*t;
+  const totalContrib=mc*totalMonths;
   const totalInvested=P+totalContrib;
   const interest=finalAmt-totalInvested;
-  const effectiveRate=(Math.pow(1+r/n,n)-1)*100;
-  const doubling=Math.log(2)/Math.log(1+r/n)/n;
-  const multiple=finalAmt/totalInvested;
+  const effectiveRate=r===0?0:(Math.pow(1+r/n,n)-1)*100;
+  const doubling=r===0?Infinity:Math.log(2)/Math.log(1+r/n)/n;
+  const multiple=totalInvested>0?finalAmt/totalInvested:0;
 
   document.getElementById('finalAmt').textContent=sym2+fmtN(finalAmt);
-  document.getElementById('formulaSub').textContent=`${sym2}${fmtN(P)} @ ${r*100}% ${getFreqName(n)} for ${t} yrs${mc>0?' + '+sym2+fmtN(mc)+'/mo':''}`;
+  document.getElementById('formulaSub').textContent=`${sym2}${fmtN(P)} @ ${rPct}% ${getFreqName(n)} for ${t} yrs${mc>0?' + '+sym2+fmtN(mc)+'/mo':''}`;
   document.getElementById('sPrincipal').textContent=sym2+fmtN(P);
   document.getElementById('sContrib').textContent=sym2+fmtN(totalContrib);
   document.getElementById('sInterest').textContent=sym2+fmtN(interest);
-  document.getElementById('sDouble').textContent=doubling.toFixed(1)+' yrs';
+  document.getElementById('sDouble').textContent=isFinite(doubling)?doubling.toFixed(1)+' yrs':'∞';
   document.getElementById('sEffRate').textContent=effectiveRate.toFixed(3)+'%';
   document.getElementById('sMultiple').textContent=multiple.toFixed(2)+'×';
 
-  // Build yearly data
+  // Build yearly data (matches ordinary monthly annuity formula above exactly)
   const years=[],balances=[],principals=[],interestAccum=[];
   let balance=P,cumInterest=0,cumContrib=0;
   const tbody=document.getElementById('growthTbody');
@@ -410,7 +411,7 @@ function calc(){
     const opening=balance;
     const yearContrib=mc*12;
     for(let m=0;m<12;m++){
-      const int=balance*rate_per_period;
+      const int=balance*rm;
       balance+=int+mc;
       cumInterest+=int;
     }

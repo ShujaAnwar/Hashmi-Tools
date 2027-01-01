@@ -448,6 +448,12 @@ async function processBackground(){
 
     // Create canvas with original image + mask applied
     const origImg = document.getElementById('originalImg');
+    if (!origImg.complete || origImg.naturalWidth === 0) {
+      await new Promise((resolve, reject) => {
+        origImg.addEventListener('load', resolve, { once: true });
+        origImg.addEventListener('error', () => reject(new Error('Failed to load original image')), { once: true });
+      });
+    }
     const canvas = document.getElementById('resultCanvas');
     canvas.width = origImg.naturalWidth;
     canvas.height = origImg.naturalHeight;
@@ -456,12 +462,15 @@ async function processBackground(){
     // Draw original
     ctx.drawImage(origImg, 0, 0);
 
-    // Apply mask — mask.mask is an HTMLImageElement
+    // Apply mask — support Transformers.js v3 RawImage (toCanvas) or HTMLImageElement/HTMLCanvasElement
+    const maskSource = (maskItem.mask && typeof maskItem.mask.toCanvas === 'function')
+      ? maskItem.mask.toCanvas()
+      : maskItem.mask;
     const maskCanvas = document.createElement('canvas');
     maskCanvas.width = canvas.width;
     maskCanvas.height = canvas.height;
     const maskCtx = maskCanvas.getContext('2d');
-    maskCtx.drawImage(maskItem.mask, 0, 0, canvas.width, canvas.height);
+    maskCtx.drawImage(maskSource, 0, 0, canvas.width, canvas.height);
     const maskData = maskCtx.getImageData(0, 0, canvas.width, canvas.height);
 
     // Apply mask as alpha channel
@@ -472,7 +481,11 @@ async function processBackground(){
     ctx.putImageData(imgData, 0, 0);
 
     // Save result as blob URL for background color options
-    canvas.toBlob(blob => { resultImageUrl = URL.createObjectURL(blob); }, 'image/png');
+    const resultBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (resultBlob) {
+      if (resultImageUrl) URL.revokeObjectURL(resultImageUrl);
+      resultImageUrl = URL.createObjectURL(resultBlob);
+    }
 
     document.getElementById('processingOverlay').classList.remove('show');
     document.getElementById('statsRow').innerHTML=`

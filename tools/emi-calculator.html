@@ -912,7 +912,10 @@ function setTenureUnit(unit) {
   state.tenureUnit = unit;
   document.getElementById('tenYr').classList.toggle('active', unit === 'years');
   document.getElementById('tenMo').classList.toggle('active', unit === 'months');
-  syncTenureDisplay();
+  const val = document.getElementById('tenure').value;
+  document.getElementById('tenureDisplay').textContent = val + ' ' + (unit === 'years' ? 'Years' : 'Months');
+  document.getElementById('tenureSlider').value = Math.min(val, document.getElementById('tenureSlider').max);
+  updateSliderFill('tenureSlider');
 }
 
 function updateSliderFill(id) {
@@ -948,7 +951,7 @@ function calculateEMI() {
 
   let valid = true;
   if (!P || P <= 0) { showError('loanAmtError'); valid = false; } else hideError('loanAmtError');
-  if (!annualRate || annualRate <= 0 || annualRate > 100) { showError('rateError'); valid = false; } else hideError('rateError');
+  if (isNaN(annualRate) || annualRate < 0 || annualRate > 100) { showError('rateError'); valid = false; } else hideError('rateError');
   if (!tenureVal || tenureVal <= 0) { showError('tenureError'); valid = false; } else hideError('tenureError');
   if (!valid) return;
 
@@ -1151,7 +1154,8 @@ function renderPagination(total) {
 }
 
 function goPage(n) {
-  const total = Math.ceil(state.tableData.length / state.rowsPerPage);
+  const rowCount = state.tableView === 'monthly' ? state.tableData.length : Math.ceil(state.tableData.length / 12);
+  const total = Math.ceil(rowCount / state.rowsPerPage);
   if (n < 1 || n > total) return;
   state.currentPage = n;
   renderTable();

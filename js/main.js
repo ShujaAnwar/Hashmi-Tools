@@ -51,7 +51,7 @@ function initNavbar() {
     } else {
       navbar.classList.remove('scrolled');
     }
-  });
+  }, { passive: true });
 }
 
 // ============================================
@@ -340,117 +340,105 @@ function performHeroSearch() {
 function initHeroCanvas() {
   const canvas = document.getElementById('heroCanvas');
   if (!canvas) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.innerWidth < 768) return;
 
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  let animId;
+  const startCanvas = () => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let particles = [];
+    let animId;
+    let running = true;
 
-  function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-  }
+    function resize() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
 
-  function createParticle() {
-    return {
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      size: Math.random() * 2 + 0.5,
-      speedX: (Math.random() - 0.5) * 0.5,
-      speedY: (Math.random() - 0.5) * 0.5,
-      opacity: Math.random() * 0.5 + 0.1,
-      color: Math.random() > 0.5 ? '#6366f1' : '#06b6d4',
-    };
-  }
+    function createParticle() {
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 0.5,
+        speedX: (Math.random() - 0.5) * 0.45,
+        speedY: (Math.random() - 0.5) * 0.45,
+        opacity: Math.random() * 0.45 + 0.1,
+        color: Math.random() > 0.5 ? '#6366f1' : '#06b6d4',
+      };
+    }
 
-  function init() {
-    resize();
-    particles = Array.from({ length: 80 }, createParticle);
-  }
-
-  function drawLine(p1, p2, dist) {
-    const alpha = 1 - dist / 120;
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y);
-    ctx.lineTo(p2.x, p2.y);
-    ctx.strokeStyle = `rgba(99,102,241,${alpha * 0.15})`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    particles.forEach((p, i) => {
-      p.x += p.speedX;
-      p.y += p.speedY;
-
-      if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
-
+    function drawLine(p1, p2, dist) {
+      const alpha = 1 - dist / 110;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.opacity;
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = `rgba(99,102,241,${alpha * 0.14})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
 
-      // Connect nearby particles
-      for (let j = i + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        if (dist < 120) drawLine(p, p2, dist);
+    function animate() {
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.opacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 12100) drawLine(p, p2, Math.sqrt(distSq));
+        }
+      }
+
+      animId = requestAnimationFrame(animate);
+    }
+
+    resize();
+    particles = Array.from({ length: 36 }, createParticle);
+    animate();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        running = false;
+        if (animId) cancelAnimationFrame(animId);
+      } else if (!running) {
+        running = true;
+        animate();
       }
     });
 
-    animId = requestAnimationFrame(animate);
-  }
+    window.addEventListener('resize', resize, { passive: true });
+  };
 
-  init();
-  animate();
-  window.addEventListener('resize', () => { resize(); });
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startCanvas, { timeout: 1500 });
+  } else {
+    setTimeout(startCanvas, 800);
+  }
 }
 
 // ============================================
 // SCROLL ANIMATIONS (Intersection Observer)
 // ============================================
 function initScrollAnimations() {
-  const reveals = document.querySelectorAll('.category-card, .tool-card, .why-card, .blog-card, .featured-tool-card, .dev-tool-item, .related-tool-card');
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-
-  reveals.forEach((el, i) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = `opacity 0.6s ease ${i * 0.05}s, transform 0.6s ease ${i * 0.05}s`;
-    observer.observe(el);
-  });
-
-  // Section header animations
-  const headers = document.querySelectorAll('.section-header');
-  const headerObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, { threshold: 0.2 });
-
-  headers.forEach(h => {
-    h.style.opacity = '0';
-    h.style.transform = 'translateY(20px)';
-    h.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
-    headerObserver.observe(h);
-  });
+  // Keep elements visible by default to avoid LCP delay and forced reflows
+  const reveals = document.querySelectorAll('.category-card, .tool-card, .why-card, .blog-card, .featured-tool-card, .dev-tool-item, .related-tool-card, .section-header');
+  if (!reveals.length) return;
+  reveals.forEach(el => el.classList.add('visible'));
 }
 
 // ============================================
@@ -488,41 +476,28 @@ function initCounters() {
 }
 
 function animateCounter(el) {
-  // Guard: don't animate twice
   if (el.dataset.animated === '1') return;
   el.dataset.animated = '1';
 
   const target = parseInt(el.dataset.target, 10);
   if (isNaN(target)) return;
 
-  // Determine suffix from data-suffix attr, or auto-detect
   const customSuffix = el.dataset.suffix;
   let suffix = '';
   if (customSuffix !== undefined) {
     suffix = customSuffix;
-  } else if (el.dataset.target === '99') {
+  } else if (el.dataset.target === '99' || el.dataset.target === '100') {
     suffix = '%';
   } else {
     suffix = '+';
   }
 
-  const duration = 1800;
-  const frameRate = 16;
-  const totalFrames = duration / frameRate;
-  const increment = Math.max(1, target / totalFrames);
-  let current = 0;
+  const finalDisplay = target >= 1000
+    ? (target / 1000).toFixed(1) + 'K'
+    : target.toString();
 
-  const timer = setInterval(() => {
-    current += increment;
-    if (current >= target) {
-      current = target;
-      clearInterval(timer);
-    }
-    const display = target >= 1000
-      ? (current / 1000).toFixed(1) + 'K'
-      : Math.floor(current).toString();
-    el.textContent = display + suffix;
-  }, frameRate);
+  // Always preserve real values for crawlers and reduced-motion users
+  el.textContent = finalDisplay + suffix;
 }
 
 // ============================================
@@ -565,7 +540,7 @@ function initScrollTop() {
     } else {
       btn.classList.remove('visible');
     }
-  });
+  }, { passive: true });
 
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -48,67 +48,105 @@
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Medical Student Toolkit",
-      "url": "https://www.hashmitools.com/tools/medical-toolkit.html",
-      "description": "Free online toolkit for medical, nursing and pharmacy students. Includes drug dosage calculator, IV drip rate, BMI/BSA, GCS/APGAR scores, flashcards, MCQ quiz, and lab values reference.",
-      "applicationCategory": "HealthApplication",
-      "operatingSystem": "Any",
-      "browserRequirements": "Requires JavaScript",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "provider": { "@type": "Organization", "name": "HashmiTools.com", "url": "https://www.hashmitools.com" }
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Medical Student Toolkit",
+    "url": "https://www.hashmitools.com/tools/medical-toolkit.html",
+    "description": "Free online toolkit for medical, nursing and pharmacy students. Includes drug dosage calculator, IV drip rate, BMI/BSA, GCS/APGAR scores, flashcards, MCQ quiz, and lab values reference.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Is this a substitute for clinical guidelines?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. This toolkit is strictly an educational reference tool for students. All dosing values, lab ranges, and clinical scores must be verified against current clinical guidelines, textbooks, and a supervising physician or pharmacist before any patient care decision." }
-        },
-        {
-          "@type": "Question",
-          "name": "What calculators are included in the Medical Student Toolkit?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The toolkit includes: Drug Dosage Calculator, IV Drip Rate Calculator, BMI & BSA Calculator (Mosteller formula), and Clinical Score Calculators for GCS (Glasgow Coma Scale) and APGAR Score." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is the MCQ content medically accurate?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The built-in question bank is curated from standard medical textbooks. AI-generated questions (optional) are clearly labeled and should be verified against your course material before use as study reference." }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I add my own flashcards?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. In the Flashcard Study Mode tab you can create a custom deck by clicking 'Create Custom Deck' and entering your own terms and answers. These are saved locally in your browser." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is this tool free to use?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free. No registration required. All calculators, flashcards, and the MCQ quiz are available without any payment." }
-        },
-        {
-          "@type": "Question",
-          "name": "Does it work on mobile?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Medical Student Toolkit is fully responsive and works on all modern smartphones, tablets, and desktop browsers." }
-        },
-        {
-          "@type": "Question",
-          "name": "Who is this toolkit for?",
-          "acceptedAnswer": { "@type": "Answer", "text": "This toolkit is designed for MBBS, BDS, Nursing, Pharmacy, and allied health students who need quick clinical reference tools and structured study aids during their training." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is my data private?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. All your data (custom flashcards, quiz progress, spaced repetition data) is stored only in your browser's localStorage. Nothing is sent to any server." }
+    "provider": {
+      "@type": "Organization",
+      "name": "HashmiTools.com",
+      "url": "https://www.hashmitools.com"
+    },
+    "featureList": [
+      "Educational drug dosage and IV drip calculators",
+      "Clinical score references (GCS, APGAR, BMI, BSA)",
+      "Quick study flashcards and quizzes",
+      "Zero signup required"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is this a substitute for clinical guidelines?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. This toolkit is strictly an educational reference tool for students. All dosing values, lab ranges, and clinical scores must be verified against current clinical guidelines, textbooks, and a supervising physician or pharmacist before any patient care decision."
         }
-      ]
-    }
-  ]
+      },
+      {
+        "@type": "Question",
+        "name": "What calculators are included in the Medical Student Toolkit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The toolkit includes: Drug Dosage Calculator, IV Drip Rate Calculator, BMI & BSA Calculator (Mosteller formula), and Clinical Score Calculators for GCS (Glasgow Coma Scale) and APGAR Score."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the MCQ content medically accurate?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The built-in question bank is curated from standard medical textbooks. AI-generated questions (optional) are clearly labeled and should be verified against your course material before use as study reference."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I add my own flashcards?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. In the Flashcard Study Mode tab you can create a custom deck by clicking 'Create Custom Deck' and entering your own terms and answers. These are saved locally in your browser."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this tool free to use?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, completely free. No registration required. All calculators, flashcards, and the MCQ quiz are available without any payment."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work on mobile?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The Medical Student Toolkit is fully responsive and works on all modern smartphones, tablets, and desktop browsers."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Who is this toolkit for?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This toolkit is designed for MBBS, BDS, Nursing, Pharmacy, and allied health students who need quick clinical reference tools and structured study aids during their training."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my data private?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All your data (custom flashcards, quiz progress, spaced repetition data) is stored only in your browser's localStorage. Nothing is sent to any server."
+        }
+      }
+    ]
+  }
+]
   </script>
 
   <style>

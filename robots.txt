@@ -1,5 +1,5 @@
 # HashmiTools.com — robots.txt
-# Last updated: 2026-07-20
+# Last updated: 2026-12-31
 
 # ── Default: allow all crawlers ────────────────────────────────────────────
 User-agent: *
@@ -9,7 +9,7 @@ Disallow: /private/
 Disallow: /backend/
 Disallow: /content/
 Disallow: /scripts/
-Crawl-delay: 1
+Disallow: /embed/
 
 # ── Google ─────────────────────────────────────────────────────────────────
 User-agent: Googlebot
@@ -19,6 +19,7 @@ Disallow: /private/
 Disallow: /backend/
 Disallow: /content/
 Disallow: /scripts/
+Disallow: /embed/
 Crawl-delay: 0
 
 User-agent: Googlebot-Image

@@ -4,8 +4,7 @@
    Author: HashmiTools.com
    ============================================================ */
 
-/* ---- Google Fonts Import ---- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+/* Google Fonts are loaded non-blockingly via <link rel="preload"> in HTML */
 
 /* ============================================================
    CSS VARIABLES — LIGHT MODE (DEFAULT)
@@ -20,8 +19,8 @@
 
   /* Text */
   --text-primary: #1a1a2e;
-  --text-secondary: #6c757d;
-  --text-muted: #adb5bd;
+  --text-secondary: #475569;
+  --text-muted: #59636e;
   --text-inverse: #ffffff;
 
   /* Accent Colors */
@@ -108,8 +107,8 @@
 
   /* Text */
   --text-primary: #e0e6ff;
-  --text-secondary: #8892b0;
-  --text-muted: #4a5568;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --text-inverse: #0a0e1a;
 
   /* Accent Colors */
@@ -1357,7 +1356,7 @@ input, select, textarea {
   --bg-hover:     #f0f0ff;
   --text-primary:   #1e293b;
   --text-secondary: #475569;
-  --text-muted:     #94a3b8;
+  --text-muted:     #59636e;
   --text-inverse:   #ffffff;
   --border-color:   #e2e8f0;
   --border-glass:   rgba(99,102,241,0.15);
@@ -1406,7 +1405,7 @@ input, select, textarea {
   --bg-hover:     #f0f0ff;
   --text-primary:   #1e293b;
   --text-secondary: #475569;
-  --text-muted:     #94a3b8;
+  --text-muted:     #59636e;
   --text-inverse:   #ffffff;
   --border-color:   #e2e8f0;
   --border-glass:   rgba(99,102,241,0.15);

@@ -33,6 +33,10 @@ const jobs            = require('./jobs');
 const { getVideoMetadata, processAllClips, cleanupOldFiles } = require('./videoProcessor');
 const { generateHighlightTimeline, findTopMoments }          = require('./highlightDetector');
 const { generateAllMetadata, fetchYouTubeMetadata }          = require('./aiMetadata');
+const { registerPseoRoutes }                                 = require('./pseoRoutes');
+const { registerEmbedRoutes }                                = require('./embedRoutes');
+const { generateSitemapXml }                                 = require('./sitemapGenerator');
+const { submitIndexNow }                                     = require('./indexnow');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -405,6 +409,42 @@ app.get('/tools/compress-pdf.html', (req, res) => {
   res.redirect(301, '/tools/pdf-compress.html');
 });
 
+// ─── Dynamic XML Sitemap ─────────────────────────────────────────────────────
+app.get('/sitemap.xml', (req, res) => {
+  res.setHeader('Content-Type', 'application/xml; charset=UTF-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(generateSitemapXml());
+});
+
+// ─── Programmatic SEO sub-pages (/prayer-times/*, /currency-converter/*, intent pages)
+registerPseoRoutes(app);
+
+// ─── Embeddable Calculator Widgets (/embed/:slug) ───────────────────────────
+registerEmbedRoutes(app);
+
+// ─── IndexNow Ping (rate-limited, strictly sitemap-derived canonical URLs) ───
+const indexNowLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: 'IndexNow rate limit reached. Try again later.' },
+});
+app.post('/api/indexnow/ping', indexNowLimiter, async (req, res) => {
+  const adminToken = process.env.INDEXNOW_ADMIN_TOKEN;
+  if (adminToken) {
+    const auth = req.headers.authorization || '';
+    if (auth !== `Bearer ${adminToken}`) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  }
+  try {
+    const urls = Array.isArray(req.body?.urls) ? req.body.urls : null;
+    const result = await submitIndexNow(urls);
+    res.status(result.ok ? 200 : 502).json(result);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err.message });
+  }
+});
+
 // ─── Static site (HashmiTools frontend) ──────────────────────────────────────
 const SITE_ROOT = path.join(__dirname, '..');
 const BLOCKED_STATIC_PATHS = /^\/(backend|node_modules|scripts|\.env|\.git|package(-lock)?\.json|metadata\.json)/i;
@@ -417,6 +457,22 @@ app.use((req, res, next) => {
 app.use(express.static(SITE_ROOT, {
   extensions: ['html'],
   dotfiles: 'ignore',
+  setHeaders: (res, filePath) => {
+    const ext = path.extname(filePath).toLowerCase();
+    const base = path.basename(filePath).toLowerCase();
+    if (base === 'llms.txt' || base === 'ads.txt' || base === 'robots.txt') {
+      res.setHeader('Content-Type', 'text/plain; charset=UTF-8');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else if (base === 'sitemap.xml' || base === 'sitemap-images.xml' || base === 'rss.xml') {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else if (['.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.woff2', '.woff', '.ttf'].includes(ext)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (['.css', '.js'].includes(ext)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else if (ext === '.html') {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  },
 }));
 
 // ─── Error handler ────────────────────────────────────────────────────────────

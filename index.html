@@ -23,7 +23,7 @@
     <!-- Open Graph -->
   <meta property="og:type"         content="website" />
   <meta property="og:title"        content="HashmiTools – 50+ Free Online Tools | Pakistan" />
-  <meta property="og:description"  content="Zakat, EMI, Pakistan Tax, PDF Merger, QR Code, Currency Converter, AI Tools and 100+ more — all free, no signup, mobile-friendly." />
+  <meta property="og:description"  content="Zakat, EMI, Pakistan Tax, PDF Merger, QR Code, Currency Converter, AI Tools and 50+ more — all free, no signup, mobile-friendly." />
   <meta property="og:url"          content="https://www.hashmitools.com/" />
   <meta property="og:site_name"    content="HashmiTools" />
   <meta property="og:image"        content="https://www.hashmitools.com/og-image.png" />
@@ -53,8 +53,9 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="assets/css/global.css" />
 
-  <!-- Theme (load before body to prevent flash) -->
-  <script src="assets/js/theme.js"></script>
+  <!-- Anti-flash theme init (non-blocking) -->
+  <script>(function(){try{var m=localStorage.getItem('hashmi_mode')||'light';document.documentElement.setAttribute('data-mode',m);document.documentElement.setAttribute('data-theme',m);}catch(e){}})();</script>
+  <script src="assets/js/theme.js" defer></script>
 
   <!-- Preloader killer: hide ASAP on DOMContentLoaded, hard-limit 2.5s -->
   <script>
@@ -206,8 +207,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0a0e1a" />
 
-  <!-- Mobile Responsive CSS -->
-  <link rel="stylesheet" href="assets/css/mobile.css" />
+  <!-- Mobile Responsive CSS (non-blocking) -->
+  <link rel="preload" href="assets/css/mobile.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="assets/css/mobile.css" /></noscript>
 
   <style>
   /* ─── POPULAR TOOLS ─── */
@@ -242,7 +244,7 @@
   [data-theme="dark"] .pop-card h3{color:#e2e8f0}
   .pop-card p{font-size:12px;color:var(--text-secondary,#666);line-height:1.5;margin:0;flex:1}
   [data-theme="dark"] .pop-card p{color:#a0aec0}
-  .pop-link{font-size:13px;font-weight:600;color:#6c63ff;margin-top:4px}
+  .pop-link{font-size:13px;font-weight:600;color:#4f46e5;margin-top:4px}[data-theme="dark"] .pop-link{color:#a5b4fc}
 
   /* ─── QUICK ACCESS ─── */
   .quick-access{padding:12px 0;border-bottom:1px solid var(--border,#e0e0e0);background:var(--surface,#fff);position:sticky;top:68px;z-index:90}
@@ -282,7 +284,7 @@
     "@type": "WebPage",
     "name": "HashmiTools – 50+ Free Online Tools | Pakistan",
     "url": "https://www.hashmitools.com/",
-    "description": "Free online tools for Pakistan: Zakat, EMI, Tax Calculator, PDF Merger, QR Code, Currency Converter, AI Hashtag Generator and 100+ more.",
+    "description": "Free online tools for Pakistan: Zakat, EMI, Tax Calculator, PDF Merger, QR Code, Currency Converter, AI Hashtag Generator and 50+ more.",
     "inLanguage": ["en", "ur"],
     "isPartOf": { "@type": "WebSite", "name": "HashmiTools", "url": "https://www.hashmitools.com/" }
   }
@@ -329,7 +331,7 @@
       <nav class="nav-links" id="navLinks">
         <a href="index.html" class="nav-link active">Home</a>
         <div class="nav-dropdown">
-          <a href="#categories" class="nav-link">Tools <i class="fas fa-chevron-down"></i></a>
+          <a href="#categories" class="nav-link">Tools <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
           <div class="dropdown-menu">
             <div class="dropdown-grid">
               <a href="tools/islamic.html" class="dropdown-item"><span class="di-icon">🕌</span><span>Islamic Tools</span></a>
@@ -347,7 +349,7 @@
         <a href="blog.html" class="nav-link">Blog</a>
         <a href="about.html" class="nav-link">About</a>
         <a href="contact.html" class="nav-link">Contact</a>
-        <a href="software/hashmi-travel-solution.html" class="nav-link" style="display:inline-flex;align-items:center;gap:5px;">Software <span style="display:inline-flex;align-items:center;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;">Paid</span></a>
+        <a href="software/hashmi-travel-solution.html" class="nav-link" style="display:inline-flex;align-items:center;gap:5px;">Software <span style="display:inline-flex;align-items:center;background:linear-gradient(135deg,#b45309,#92400e);color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;">Paid</span></a>
       </nav>
 
       <div class="nav-actions">
@@ -369,8 +371,8 @@
     <div class="search-container">
       <div class="search-box">
         <i class="fas fa-search search-icon"></i>
-        <input type="text" id="searchInput" placeholder="Search 50+ tools... (e.g. Zakat, EMI, PDF)" autocomplete="off" />
-        <button class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
+        <input type="text" id="searchInput" aria-label="Search tools" placeholder="Search 50+ tools... (e.g. Zakat, EMI, PDF)" autocomplete="off" />
+        <button class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-times" aria-hidden="true"></i></button>
       </div>
       <div class="search-suggestions" id="searchSuggestions">
         <div class="suggestion-label">🔥 Trending Searches</div>
@@ -391,13 +393,6 @@
 
   <!-- ======== PAGE LAYOUT WITH ADSENSE SIDEBARS ======== -->
   <div class="page-layout">
-
-    <!-- LEFT SIDEBAR AD — hidden below 1100px -->
-    <aside class="sidebar-ad sidebar-left" aria-label="Advertisement">
-      <div class="ad-sidebar-container">
-<span class="ad-label">Advertisement</span>
-      </div>
-    </aside>
 
   <!-- ======== MAIN CONTENT ======== -->
   <main>
@@ -427,14 +422,14 @@
           <span class="subtitle-highlight">All in One Place — Free Forever</span>
         </p>
 
-        <p class="hero-intro animate-fade-up" style="max-width:680px;margin:1rem auto 0;font-size:.97rem;color:rgba(255,255,255,.82);line-height:1.75;text-align:center;">
+        <p class="hero-intro animate-fade-up" style="max-width:680px;margin:1rem auto 0;font-size:.97rem;color:var(--text-secondary);line-height:1.75;text-align:center;">
           HashmiTools is a collection of 55+ free online tools built for students, professionals, and everyday users across Pakistan, India, and beyond. Every tool — from the PDF Editor to the Islamic Prayer Times calculator — is completely free, requires no account, and runs entirely in your browser so your files and data never leave your device. HashmiTools was built because useful tools should be accessible to everyone, not locked behind subscriptions or paywalls. Whether you're a student calculating your loan EMI, a Muslim checking prayer times, a developer formatting JSON, or a freelancer building your CV — there's a tool here for you. All tools are updated regularly and tested to ensure accuracy. 100% free, forever.
         </p>
 
         <div class="hero-search animate-fade-up">
           <div class="hero-search-box">
             <i class="fas fa-search"></i>
-            <input type="text" id="heroSearch" placeholder="Search tools... Zakat, EMI, PDF, QR Code..." />
+            <input type="text" id="heroSearch" aria-label="Search tools" placeholder="Search tools... Zakat, EMI, PDF, QR Code..." />
             <button class="hero-search-btn" onclick="performHeroSearch()">Search</button>
           </div>
         </div>
@@ -450,22 +445,22 @@
 
         <div class="hero-stats animate-fade-up">
           <div class="stat-item">
-            <div class="stat-number" data-target="53">0</div>
+            <div class="stat-number" data-target="55" data-suffix="+">55+</div>
             <div class="stat-label">Free Tools</div>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <div class="stat-number" data-target="100">0</div>
-            <div class="stat-label">% No Signup Needed</div>
+            <div class="stat-number" data-target="100" data-suffix="%">100%</div>
+            <div class="stat-label">No Signup Needed</div>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <div class="stat-number" data-target="99">0</div>
-            <div class="stat-label">% Free Forever</div>
+            <div class="stat-number" data-target="100" data-suffix="%">100%</div>
+            <div class="stat-label">Free Forever</div>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <div class="stat-number" data-target="8">0</div>
+            <div class="stat-number" data-target="8" data-suffix="">8</div>
             <div class="stat-label">Tool Categories</div>
           </div>
         </div>
@@ -509,7 +504,7 @@
             The site was built by a developer in Karachi who was frustrated by tools that demanded signups, slapped watermarks on output files, or quietly uploaded sensitive documents to remote servers. HashmiTools was designed differently from the ground up: all PDF editing, image compression, and file conversion uses browser-native JavaScript APIs (PDF.js, pdf-lib, HTML5 Canvas) — no upload endpoint exists on our servers because none is needed. For Pakistani users specifically, you'll find locally-relevant calculators covering FBR income tax slabs, Zakat nisab thresholds, Islamic inheritance (faraidh) calculations, and accurate prayer times using your GPS coordinates.
           </p>
           <p style="font-size:.95rem;color:#475569;margin-bottom:0;">
-            New tools are added regularly based on user suggestions — the AI hashtag generator, CV builder, water intake calculator, and medical toolkit were all added because real users asked for them. If there is a tool you wish existed here, use the <a href="contact.html" style="color:#6366f1;">Contact page</a> to suggest it. The most popular tools are featured below, and the full library is organised by category further down the page.
+            New tools are added regularly based on user suggestions — the AI hashtag generator, CV builder, water intake calculator, and medical toolkit were all added because real users asked for them. If there is a tool you wish existed here, use the <a href="contact.html" style="color:#4338ca;text-decoration:underline;text-underline-offset:2px;font-weight:600;">Contact page</a> to suggest it. The most popular tools are featured below, and the full library is organised by category further down the page.
           </p>
         </div>
       </div>
@@ -848,7 +843,7 @@
           <a href="tools/zakat-calculator.html" class="tool-card">
             <div class="tool-card-icon islamic-bg">🕌</div>
             <div class="tool-card-info">
-              <h4>Zakat Calculator</h4>
+              <h3>Zakat Calculator</h3>
               <p>Calculate your annual Zakat with Gold & Silver Nisab</p>
               <div class="tool-meta">
                 <span class="tool-category-tag islamic-tag">Islamic</span>
@@ -861,7 +856,7 @@
           <a href="tools/emi-calculator.html" class="tool-card">
             <div class="tool-card-icon finance-bg">💰</div>
             <div class="tool-card-info">
-              <h4>EMI Calculator</h4>
+              <h3>EMI Calculator</h3>
               <p>Calculate loan EMI with amortization schedule</p>
               <div class="tool-meta">
                 <span class="tool-category-tag finance-tag">Finance</span>
@@ -874,7 +869,7 @@
           <a href="tools/bmi-calculator.html" class="tool-card">
             <div class="tool-card-icon health-bg">❤️</div>
             <div class="tool-card-info">
-              <h4>BMI Calculator</h4>
+              <h3>BMI Calculator</h3>
               <p>Check your Body Mass Index instantly</p>
               <div class="tool-meta">
                 <span class="tool-category-tag health-tag">Health</span>
@@ -887,7 +882,7 @@
           <a href="tools/json-formatter.html" class="tool-card">
             <div class="tool-card-icon dev-bg">💻</div>
             <div class="tool-card-info">
-              <h4>JSON Formatter</h4>
+              <h3>JSON Formatter</h3>
               <p>Format, validate & beautify JSON instantly</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Developer</span>
@@ -900,7 +895,7 @@
           <a href="tools/password-generator.html" class="tool-card">
             <div class="tool-card-icon dev-bg">🔐</div>
             <div class="tool-card-info">
-              <h4>Password Generator</h4>
+              <h3>Password Generator</h3>
               <p>Generate ultra-strong passwords instantly</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Developer</span>
@@ -913,7 +908,7 @@
           <a href="tools/currency-converter.html" class="tool-card">
             <div class="tool-card-icon finance-bg">💱</div>
             <div class="tool-card-info">
-              <h4>Currency Converter</h4>
+              <h3>Currency Converter</h3>
               <p>Convert between 150+ world currencies in real-time</p>
               <div class="tool-meta">
                 <span class="tool-category-tag finance-tag">Finance</span>
@@ -926,7 +921,7 @@
           <a href="tools/qr-generator.html" class="tool-card">
             <div class="tool-card-icon dev-bg">📱</div>
             <div class="tool-card-info">
-              <h4>QR Code Generator</h4>
+              <h3>QR Code Generator</h3>
               <p>Generate custom QR codes for any URL or text</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Developer</span>
@@ -939,7 +934,7 @@
           <a href="tools/prayer-times.html" class="tool-card">
             <div class="tool-card-icon islamic-bg">🕐</div>
             <div class="tool-card-info">
-              <h4>Prayer Times</h4>
+              <h3>Prayer Times</h3>
               <p>Accurate Namaz timings for any city worldwide</p>
               <div class="tool-meta">
                 <span class="tool-category-tag islamic-tag">Islamic</span>
@@ -952,7 +947,7 @@
           <a href="tools/age-calculator.html" class="tool-card">
             <div class="tool-card-icon health-bg">🎂</div>
             <div class="tool-card-info">
-              <h4>Age Calculator</h4>
+              <h3>Age Calculator</h3>
               <p>Calculate exact age in years, months and days</p>
               <div class="tool-meta">
                 <span class="tool-category-tag health-tag">Health</span>
@@ -965,7 +960,7 @@
           <a href="tools/pakistan-tax.html" class="tool-card">
             <div class="tool-card-icon pakistan-bg">🇵🇰</div>
             <div class="tool-card-info">
-              <h4>Pakistan Tax Calculator</h4>
+              <h3>Pakistan Tax Calculator</h3>
               <p>Calculate FBR income tax for salaried & business persons</p>
               <div class="tool-meta">
                 <span class="tool-category-tag pakistan-tag">Pakistan</span>
@@ -978,7 +973,7 @@
           <a href="tools/pdf-merge.html" class="tool-card">
             <div class="tool-card-icon pdf-bg">📎</div>
             <div class="tool-card-info">
-              <h4>PDF Merge</h4>
+              <h3>PDF Merge</h3>
               <p>Combine multiple PDFs into one file instantly</p>
               <div class="tool-meta">
                 <span class="tool-category-tag pdf-tag">PDF</span>
@@ -991,7 +986,7 @@
           <a href="tools/ai-hashtag.html" class="tool-card">
             <div class="tool-card-icon ai-bg">🤖</div>
             <div class="tool-card-info">
-              <h4>AI Hashtag Generator</h4>
+              <h3>AI Hashtag Generator</h3>
               <p>Generate trending hashtags for social media posts</p>
               <div class="tool-meta">
                 <span class="tool-category-tag ai-tag">AI</span>
@@ -1005,11 +1000,11 @@
           <a href="tools/link-shortener.html" class="tool-card">
             <div class="tool-card-icon dev-bg">✂️</div>
             <div class="tool-card-info">
-              <h4>Link Shortener</h4>
+              <h3>Link Shortener</h3>
               <p>Shorten URLs like Bitly — with QR codes & click tracking</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Developer</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1018,11 +1013,11 @@
           <a href="tools/youtube-seo.html" class="tool-card">
             <div class="tool-card-icon ai-bg">▶️</div>
             <div class="tool-card-info">
-              <h4>YouTube SEO Tool</h4>
+              <h3>YouTube SEO Tool</h3>
               <p>Generate titles, descriptions & tags for your YouTube videos</p>
               <div class="tool-meta">
                 <span class="tool-category-tag ai-tag">AI</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1031,11 +1026,11 @@
           <a href="tools/seo-audit.html" class="tool-card">
             <div class="tool-card-icon dev-bg">🔍</div>
             <div class="tool-card-info">
-              <h4>SEO Audit Pro</h4>
+              <h3>SEO Audit Pro</h3>
               <p>Instantly audit any page for 25+ on-page SEO factors</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Developer</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1044,11 +1039,11 @@
           <a href="tools/shorts-maker.html" class="tool-card">
             <div class="tool-card-icon ai-bg">🎬</div>
             <div class="tool-card-info">
-              <h4>AI Shorts Maker</h4>
+              <h3>AI Shorts Maker</h3>
               <p>Auto-cut long videos into viral Shorts/Reels with AI-generated titles &amp; tags</p>
               <div class="tool-meta">
                 <span class="tool-category-tag ai-tag">AI</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1057,11 +1052,11 @@
           <a href="tools/cv-builder.html" class="tool-card">
             <div class="tool-card-icon ai-bg">📄</div>
             <div class="tool-card-info">
-              <h4>AI CV / Resume Builder</h4>
+              <h3>AI CV / Resume Builder</h3>
               <p>Build ATS-optimized resumes with AI bullet suggestions, 6 templates &amp; PDF export</p>
               <div class="tool-meta">
                 <span class="tool-category-tag ai-tag">AI</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1070,11 +1065,11 @@
           <a href="tools/medical-toolkit.html" class="tool-card">
             <div class="tool-card-icon health-bg">🩺</div>
             <div class="tool-card-info">
-              <h4>Medical Student Toolkit</h4>
+              <h3>Medical Student Toolkit</h3>
               <p>Drug dosage, IV drip rate, clinical scores, flashcards, MCQ quiz &amp; lab values</p>
               <div class="tool-meta">
                 <span class="tool-category-tag health-tag">Health</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">🆕 New</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">🆕 New</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1083,7 +1078,7 @@
           <a href="tools/iq-test.html" class="tool-card">
             <div class="tool-card-icon dev-bg">🧠</div>
             <div class="tool-card-info">
-              <h4>Free IQ Test</h4>
+              <h3>Free IQ Test</h3>
               <p>Numerical, Spatial &amp; Verbal IQ — 240 questions, instant score, no signup</p>
               <div class="tool-meta">
                 <span class="tool-category-tag dev-tag">Trending</span>
@@ -1096,11 +1091,11 @@
           <a href="tools/plan-your-future.html" class="tool-card">
             <div class="tool-card-icon ai-bg">🗺️</div>
             <div class="tool-card-info">
-              <h4>Plan Your Future</h4>
+              <h3>Plan Your Future</h3>
               <p>AI career roadmap for Pakistan &amp; South Asia — powered by Claude AI</p>
               <div class="tool-meta">
                 <span class="tool-category-tag ai-tag">AI Tools</span>
-                <span class="tool-usage" style="color:#6366f1;font-weight:700;font-size:0.72rem;">⭐ NEW</span>
+                <span class="tool-usage" style="color:#4f46e5;font-weight:700;font-size:0.72rem;">⭐ NEW</span>
               </div>
             </div>
             <div class="tool-card-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -1140,7 +1135,7 @@
                 <span>✅ PDF Export</span>
                 <span>✅ Urdu Support</span>
               </div>
-              <a href="tools/zakat-calculator.html" class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></a>
+              <span class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -1150,7 +1145,7 @@
               <div class="ft-icon">🕐</div>
               <h3>Prayer Times</h3>
               <p>Accurate Namaz timings for any city. Auto-detect location & Qibla direction.</p>
-              <a href="tools/prayer-times.html" class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></a>
+              <span class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -1160,7 +1155,7 @@
               <div class="ft-icon">⚖️</div>
               <h3>Inheritance Calculator</h3>
               <p>Calculate Islamic Faraid inheritance shares for all heirs per Quran & Sunnah.</p>
-              <a href="tools/inheritance-calculator.html" class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></a>
+              <span class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -1170,7 +1165,7 @@
               <div class="ft-icon">📅</div>
               <h3>Hijri Converter</h3>
               <p>Convert between Hijri and Gregorian calendar dates instantly.</p>
-              <a href="tools/hijri-converter.html" class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></a>
+              <span class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -1178,9 +1173,9 @@
             <div class="ft-bg"></div>
             <div class="ft-content">
               <div class="ft-icon">🕋</div>
-              <h3>Plan Your Umrah <span style="font-size:.72rem;padding:2px 8px;background:rgba(99,102,241,.15);color:#6366f1;border-radius:10px;font-weight:700;vertical-align:middle;">🕋 NEW</span></h3>
+              <h3>Plan Your Umrah <span style="font-size:.72rem;padding:2px 8px;background:rgba(79,70,229,.12);color:#4338ca;border-radius:10px;font-weight:700;vertical-align:middle;">🕋 NEW</span></h3>
               <p>10-step Umrah package query builder — send a detailed WhatsApp message to your travel agent.</p>
-              <a href="tools/plan-umrah.html" class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></a>
+              <span class="ft-btn">Use Tool <i class="fas fa-arrow-right"></i></span>
             </div>
           </a>
         </div>
@@ -1198,32 +1193,32 @@
         <div class="why-grid">
           <div class="why-card">
             <div class="why-icon">🚀</div>
-            <h4>Ultra Fast</h4>
+            <h3>Ultra Fast</h3>
             <p>All tools load in under 1 second. Optimized for Core Web Vitals & mobile users.</p>
           </div>
           <div class="why-card">
             <div class="why-icon">🔒</div>
-            <h4>100% Secure</h4>
+            <h3>100% Secure</h3>
             <p>Your data never leaves your browser. No sign-up required for most tools.</p>
           </div>
           <div class="why-card">
             <div class="why-icon">📱</div>
-            <h4>Mobile First</h4>
+            <h3>Mobile First</h3>
             <p>Designed for mobile users first. Works perfectly on all screen sizes.</p>
           </div>
           <div class="why-card">
             <div class="why-icon">🆓</div>
-            <h4>Always Free</h4>
+            <h3>Always Free</h3>
             <p>Core tools are free forever. No hidden charges, no premium walls on basics.</p>
           </div>
           <div class="why-card">
             <div class="why-icon">🌍</div>
-            <h4>Global + Local</h4>
+            <h3>Global + Local</h3>
             <p>Tools for global audience + Pakistan-specific tools in English & Urdu.</p>
           </div>
           <div class="why-card">
             <div class="why-icon">🕌</div>
-            <h4>Islamic Focus</h4>
+            <h3>Islamic Focus</h3>
             <p>Unique Islamic tools following authentic Shariah principles for Muslims worldwide.</p>
           </div>
         </div>
@@ -1255,7 +1250,7 @@
               </div>
               <div class="demo-chart">
                 <div class="donut-chart">
-                  <svg viewBox="0 0 100 100">
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
                     <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="12"/>
                     <circle cx="50" cy="50" r="40" fill="none" stroke="url(#grad1)" stroke-width="12" stroke-dasharray="163 88" stroke-dashoffset="25" transform="rotate(-90 50 50)"/>
                     <defs>
@@ -1424,13 +1419,6 @@
 
   </main>
 
-    <!-- RIGHT SIDEBAR AD — hidden below 1100px -->
-    <aside class="sidebar-ad sidebar-right" aria-label="Advertisement">
-      <div class="ad-sidebar-container">
-<span class="ad-label">Advertisement</span>
-      </div>
-    </aside>
-
   </div><!-- /.page-layout -->
 
   <!-- ======== FOOTER ======== -->
@@ -1446,53 +1434,49 @@
             </a>
             <p>Your ultimate destination for 50+ free online tools. Islamic, Finance, AI, PDF, Developer & Daily Utility Tools — All in One Place.</p>
             <div class="footer-social">
-              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-              <a href="#" aria-label="Twitter/X"><i class="fab fa-twitter"></i></a>
-              <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-              <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-              <a href="https://wa.me/923132710182" target="_blank" rel="noopener" aria-label="WhatsApp" style="background:#25d366!important;"><i class="fab fa-whatsapp"></i></a>
+              <a href="https://wa.me/923132710182" target="_blank" rel="noopener" aria-label="WhatsApp" style="background:#047857!important;color:#ffffff!important;"><i class="fab fa-whatsapp"></i></a>
             </div>
-            <a href="https://wa.me/923132710182" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.3);border-radius:8px;color:#25d366;font-size:0.8rem;font-weight:600;text-decoration:none;">
+            <a href="https://wa.me/923132710182" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;background:rgba(4,120,87,0.10);border:1px solid rgba(4,120,87,0.35);border-radius:8px;color:#047857;font-size:0.8rem;font-weight:600;text-decoration:none;">
               <i class="fab fa-whatsapp"></i> WhatsApp: 0313-2710182
             </a>
           </div>
 
           <div class="footer-col">
-            <h5>PDF Tools</h5>
+            <h2>PDF Tools</h2>
             <ul>
               <li><a href="tools/pdf-editor.html">PDF Editor</a></li>
               <li><a href="tools/pdf-merge.html">Merge PDF</a></li>
               <li><a href="tools/pdf-split.html">Split PDF</a></li>
               <li><a href="tools/pdf-compress.html">Compress PDF</a></li>
-              <li><a href="tools/pdf.html">View All →</a></li>
+              <li><a href="tools/pdf.html">All PDF Tools →</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>Image Tools</h5>
+            <h2>Image Tools</h2>
             <ul>
               <li><a href="tools/image-editor.html">Image Editor</a></li>
               <li><a href="tools/image-compressor.html">Image Compressor</a></li>
               <li><a href="tools/background-remover.html">Background Remover</a></li>
               <li><a href="tools/jpg-to-pdf.html">Image to PDF</a></li>
-              <li><a href="tools/image-tools.html">View All →</a></li>
+              <li><a href="tools/image-tools.html">All Image Tools →</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>Islamic Tools</h5>
+            <h2>Islamic Tools</h2>
             <ul>
               <li><a href="tools/zakat-calculator.html">Zakat Calculator</a></li>
               <li><a href="tools/prayer-times.html">Prayer Times</a></li>
               <li><a href="tools/inheritance-calculator.html">Inheritance Calculator</a></li>
               <li><a href="tools/hijri-converter.html">Hijri Converter</a></li>
               <li><a href="tools/qurbani-calculator.html">Qurbani Calculator</a></li>
-              <li><a href="tools/islamic.html">View All →</a></li>
+              <li><a href="tools/islamic.html">All Islamic Tools →</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>Finance Tools</h5>
+            <h2>Finance Tools</h2>
             <ul>
               <li><a href="tools/emi-calculator.html">EMI Calculator</a></li>
               <li><a href="tools/pakistan-tax.html">Pakistan Tax Calc</a></li>
@@ -1500,24 +1484,24 @@
               <li><a href="tools/sip-calculator.html">SIP Calculator</a></li>
               <li><a href="tools/compound-interest.html">Compound Interest</a></li>
               <li><a href="tools/mortgage-calculator.html">Mortgage Calculator</a></li>
-              <li><a href="tools/finance.html">View All →</a></li>
+              <li><a href="tools/finance.html">All Finance Tools →</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>Developer Tools</h5>
+            <h2>Developer Tools</h2>
             <ul>
               <li><a href="tools/json-formatter.html">JSON Formatter</a></li>
               <li><a href="tools/qr-generator.html">QR Generator</a></li>
               <li><a href="tools/password-generator.html">Password Generator</a></li>
               <li><a href="tools/base64.html">Base64 Encoder</a></li>
               <li><a href="tools/url-encoder.html">URL Encoder</a></li>
-              <li><a href="tools/developer.html">View All →</a></li>
+              <li><a href="tools/developer.html">All Developer Tools →</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>Health &amp; Utilities</h5>
+            <h2>Health &amp; Utilities</h2>
             <ul>
               <li><a href="tools/bmi-calculator.html">BMI Calculator</a></li>
               <li><a href="tools/calorie-calculator.html">Calorie Calculator</a></li>
@@ -1529,20 +1513,20 @@
           </div>
 
           <div class="footer-col">
-            <h5>Company</h5>
+            <h2>Company</h2>
             <ul>
               <li><a href="about.html">About Us</a></li>
               <li><a href="contact.html">Contact</a></li>
               <li><a href="blog.html">Blog</a></li>
-              <li><a href="privacy.html">Privacy Policy</a></li>
+              <li><a href="privacy.html" style="text-decoration:underline;text-underline-offset:2px;">Privacy Policy</a></li>
               <li><a href="terms.html">Terms & Conditions</a></li>
               <li><a href="disclaimer.html">Disclaimer</a></li>
-              <li><a href="https://wa.me/923132710182" target="_blank" rel="noopener" style="color:#25d366;"><i class="fab fa-whatsapp"></i> WhatsApp Us</a></li>
+              <li><a href="https://wa.me/923132710182" target="_blank" rel="noopener" style="color:#047857;font-weight:600;"><i class="fab fa-whatsapp"></i> WhatsApp Us</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h5>New Tools</h5>
+            <h2>New Tools</h2>
             <ul>
               <li><a href="tools/link-shortener.html">🔗 Link Shortener</a></li>
               <li><a href="tools/youtube-seo.html">▶️ YouTube SEO Tool</a></li>
@@ -1550,7 +1534,7 @@
               <li><a href="tools/shorts-maker.html">🎬 AI Shorts Maker</a></li>
               <li><a href="tools/cv-builder.html">📄 AI CV Builder</a></li>
               <li><a href="tools/medical-toolkit.html">🩺 Medical Toolkit</a></li>
-              <li><a href="software/hashmi-travel-solution.html">✈️ Travel Solution <span style="font-size:0.65rem;background:#f59e0b;color:#fff;padding:1px 5px;border-radius:8px;font-weight:700;">$25</span></a></li>
+              <li><a href="software/hashmi-travel-solution.html">✈️ Travel Solution <span style="font-size:0.65rem;background:#b45309;color:#fff;padding:1px 5px;border-radius:8px;font-weight:700;">$25</span></a></li>
             </ul>
           </div>
 
@@ -1612,7 +1596,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
   <script>
   // ── QUICK ACCESS SCROLL ──
   function scrollToSection(id, e){
@@ -1634,17 +1618,6 @@
         c.style.display = txt.includes(q) ? '' : 'none';
       });
     });
-  })();
-  </script>
-
-  <!-- AdSense initialization — push ads once DOM is ready -->
-  <script>
-  (function() {
-    // Only initialize after AdSense script loads (replace ca-pub once approved)
-    try {
-      (adsbygoogle = window.adsbygoogle || []).push({}); // Left sidebar
-      (adsbygoogle = window.adsbygoogle || []).push({}); // Right sidebar
-    } catch(e) {}
   })();
   </script>
 

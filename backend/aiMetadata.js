@@ -11,18 +11,20 @@
 
 'use strict';
 
-// ─── Claude API caller ────────────────────────────────────────────────────────
-/**
- * Call the Anthropic Claude API with a prompt.
- *
- * @param {string} prompt
- * @param {number} maxTokens
- * @returns {Promise<string>} Raw text response
- */
+const { generateWithGemini } = require('./geminiClient');
+
+// ─── AI API caller (Gemini primary, Anthropic fallback) ───────────────────────
 async function callClaude(prompt, maxTokens = 600) {
+  if ((process.env.GEMINI_API_KEY || '').trim()) {
+    return generateWithGemini({
+      prompt,
+      systemInstruction: 'You are an expert YouTube Shorts SEO copywriter. Follow the requested output format strictly.',
+    });
+  }
+
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    throw new Error('ANTHROPIC_API_KEY environment variable not set');
+    throw new Error('Neither GEMINI_API_KEY nor ANTHROPIC_API_KEY is configured.');
   }
 
   // Dynamically import node-fetch (ESM module)

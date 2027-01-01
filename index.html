@@ -18,27 +18,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="favicon.png" />
 
   <meta name="google-adsense-account" content="ca-pub-5313876284153733" />
-  <script>
-    (function(){
-      var loaded = false;
-      function loadAds(){
-        if (loaded) return;
-        loaded = true;
-        var s = document.createElement('script');
-        s.async = true;
-        s.crossOrigin = 'anonymous';
-        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5313876284153733';
-        document.head.appendChild(s);
-      }
-      ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
-        window.addEventListener(ev, loadAds, { once: true, passive: true });
-      });
-      window.addEventListener('load', function(){
-        if ('requestIdleCallback' in window) requestIdleCallback(loadAds, { timeout: 3500 });
-        else setTimeout(loadAds, 2500);
-      });
-    })();
-  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5313876284153733"
+     crossorigin="anonymous"></script>
 
     <!-- Open Graph -->
   <meta property="og:type"         content="website" />

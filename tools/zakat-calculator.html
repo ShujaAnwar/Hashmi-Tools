@@ -1031,41 +1031,99 @@ async function fetchLiveGoldPrice() {
 
   try {
     // Fetch live gold (XAU), silver (XAG) in USD/troy oz and live FX rates from USD
-    const [goldRes, fxRes, silverRes] = await Promise.all([
-      fetch('https://api.gold-api.com/price/XAU'),
-      fetch('https://open.er-api.com/v6/latest/USD'),
-      fetch('https://api.gold-api.com/price/XAG').catch(() => null),
-    ]);
-    if (!goldRes.ok) throw new Error('HTTP ' + goldRes.status);
-    const goldData = await goldRes.json();
-    const goldUSD = parseFloat(goldData.price);
+    const METALS_CACHE = 'ht_metals_cache_v1';
+    let goldUSD = null, silverUSD = null, fxRates = null;
+
+    try {
+      const [goldRes, fxRes, silverRes] = await Promise.all([
+        fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(6000) }),
+        fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(6000) }).catch(() => null),
+        fetch('https://api.gold-api.com/price/XAG', { signal: AbortSignal.timeout(6000) }).catch(() => null),
+      ]);
+      if (goldRes && goldRes.ok) {
+        const gData = await goldRes.json();
+        goldUSD = parseFloat(gData.price) || null;
+      }
+      if (silverRes && silverRes.ok) {
+        const sData = await silverRes.json();
+        silverUSD = parseFloat(sData.price) || null;
+      }
+      if (fxRes && fxRes.ok) {
+        const fxData = await fxRes.json();
+        if (fxData && fxData.rates) fxRates = fxData.rates;
+      }
+    } catch (_) {}
+
+    // Fallback to /api/metals backend cache if direct gold-api failed
+    if (!goldUSD) {
+      try {
+        const mRes = await fetch('/api/metals', { signal: AbortSignal.timeout(6000) });
+        if (mRes.ok) {
+          const m = await mRes.json();
+          goldUSD = m.goldUsdPerOz || null;
+          silverUSD = silverUSD || m.silverUsdPerOz || null;
+          fxRates = fxRates || m.rates || null;
+        }
+      } catch (_) {}
+    }
+
+    // Fallback FX via fawazahmed0 currency CDN if FX still missing
+    if (!fxRates) {
+      try {
+        const cdnRes = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', { signal: AbortSignal.timeout(6000) });
+        if (cdnRes.ok) {
+          const cdn = await cdnRes.json();
+          if (cdn && cdn.usd) {
+            fxRates = {};
+            Object.keys(cdn.usd).forEach(k => { fxRates[k.toUpperCase()] = cdn.usd[k]; });
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Last resort: cached daily rates from localStorage
+    let usedCache = false;
+    if (!goldUSD) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(METALS_CACHE) || 'null');
+        if (saved && saved.goldUSD) {
+          goldUSD = saved.goldUSD;
+          silverUSD = saved.silverUSD || null;
+          fxRates = fxRates || saved.fxRates || null;
+          usedCache = true;
+        }
+      } catch (_) {}
+    }
+
     if (!goldUSD || isNaN(goldUSD)) throw new Error('Invalid gold price data');
 
-    const fxData = fxRes.ok ? await fxRes.json() : { rates: {} };
-    const pkrRate = fxData.rates?.PKR || 278;
+    if (!usedCache) {
+      try {
+        localStorage.setItem(METALS_CACHE, JSON.stringify({ goldUSD, silverUSD, fxRates, savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
+    const pkrRate = fxRates?.PKR || 278;
     // Refresh global CURRENCY_RATES relative to PKR so switching currencies stays accurate
     Object.keys(CURRENCY_RATES).forEach(code => {
       if (code === 'PKR') CURRENCY_RATES[code] = 1;
       else if (code === 'USD') CURRENCY_RATES[code] = 1 / pkrRate;
-      else if (fxData.rates?.[code]) CURRENCY_RATES[code] = fxData.rates[code] / pkrRate;
+      else if (fxRates?.[code]) CURRENCY_RATES[code] = fxRates[code] / pkrRate;
     });
 
-    const usdToActive = activeCurrency === 'USD' ? 1 : (fxData.rates?.[activeCurrency] || (activeCurrency === 'PKR' ? pkrRate : 1));
+    const usdToActive = activeCurrency === 'USD' ? 1 : (fxRates?.[activeCurrency] || (activeCurrency === 'PKR' ? pkrRate : 1));
     const goldPerGram = (goldUSD / 31.1035) * usdToActive;
     document.getElementById('goldPrice').value = activeCurrency === 'PKR' ? Math.round(goldPerGram) : goldPerGram.toFixed(2);
 
     let silverMsg = '';
-    if (silverRes && silverRes.ok) {
-      const silverData = await silverRes.json();
-      const silverUSD = parseFloat(silverData.price);
-      if (silverUSD > 0 && !isNaN(silverUSD)) {
-        const silverPerGram = (silverUSD / 31.1035) * usdToActive;
-        document.getElementById('silverPrice').value = activeCurrency === 'PKR' ? Math.round(silverPerGram) : silverPerGram.toFixed(2);
-        silverMsg = ` · Silver: ${activeSymbol}${activeCurrency === 'PKR' ? Math.round(silverPerGram).toLocaleString() : silverPerGram.toFixed(2)}/g`;
-      }
+    if (silverUSD > 0 && !isNaN(silverUSD)) {
+      const silverPerGram = (silverUSD / 31.1035) * usdToActive;
+      document.getElementById('silverPrice').value = activeCurrency === 'PKR' ? Math.round(silverPerGram) : silverPerGram.toFixed(2);
+      silverMsg = ` · Silver: ${activeSymbol}${activeCurrency === 'PKR' ? Math.round(silverPerGram).toLocaleString() : silverPerGram.toFixed(2)}/g`;
     }
 
-    statusEl.innerHTML = `<span style="color:#22c55e;">● Live: Gold $${goldUSD.toFixed(0)}/oz (${activeSymbol}${activeCurrency === 'PKR' ? Math.round(goldPerGram).toLocaleString() : goldPerGram.toFixed(2)}/g)${silverMsg}</span>`;
+    const tag = usedCache ? 'Cached' : 'Live';
+    statusEl.innerHTML = `<span style="color:${usedCache ? '#f59e0b' : '#22c55e'};">● ${tag}: Gold $${goldUSD.toFixed(0)}/oz (${activeSymbol}${activeCurrency === 'PKR' ? Math.round(goldPerGram).toLocaleString() : goldPerGram.toFixed(2)}/g)${silverMsg}</span>`;
     recalcNisab();
   } catch(e) {
     statusEl.innerHTML = `<span style="color:#ef4444;">Could not fetch. Check connection.</span>`;

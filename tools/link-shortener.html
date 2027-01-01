@@ -1350,9 +1350,28 @@
     let provider = '';
 
     try {
-      // ── Attempt 1: TinyURL ──
-      shortUrl = await tryTinyUrl(url);
-      if (shortUrl) { provider = 'TinyURL'; }
+      // ── Attempt 0: Server-side /api/shorten (TinyURL -> is.gd -> clck.ru, no CORS issues) ──
+      try {
+        const apiRes = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+          signal: AbortSignal.timeout(9000),
+        });
+        if (apiRes.ok) {
+          const apiData = await apiRes.json();
+          if (apiData && apiData.shortUrl) {
+            shortUrl = apiData.shortUrl;
+            provider = apiData.provider || 'API';
+          }
+        }
+      } catch (_) {}
+
+      // ── Attempt 1: Direct TinyURL ──
+      if (!shortUrl) {
+        shortUrl = await tryTinyUrl(url);
+        if (shortUrl) { provider = 'TinyURL'; }
+      }
 
       // ── Attempt 2: is.gd ──
       if (!shortUrl) {

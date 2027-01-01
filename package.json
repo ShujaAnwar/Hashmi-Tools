@@ -7,13 +7,15 @@
     "dev": "node backend/server.js",
     "start": "node backend/server.js",
     "build": "node scripts/build-dist.js",
-    "lint": "node --check backend/server.js && node --check backend/aiMetadata.js && node --check backend/highlightDetector.js && node --check backend/jobs.js && node --check backend/videoProcessor.js && node --check backend/pseoRoutes.js && node --check backend/sitemapGenerator.js && node --check backend/embedRoutes.js && node --check backend/seoHead.js && node --check backend/indexnow.js",
+    "lint": "node --check backend/server.js && node --check backend/geminiClient.js && node --check backend/reliabilityRoutes.js && node --check backend/aiMetadata.js && node --check backend/highlightDetector.js && node --check backend/jobs.js && node --check backend/videoProcessor.js && node --check backend/pseoRoutes.js && node --check backend/sitemapGenerator.js && node --check backend/embedRoutes.js && node --check backend/seoHead.js && node --check backend/indexnow.js",
     "indexnow": "node backend/indexnow.js"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
+    "adhan": "^4.4.6",
     "archiver": "^6.0.1",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",

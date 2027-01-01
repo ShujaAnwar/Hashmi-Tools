@@ -1477,7 +1477,7 @@ ${social ? `📱 HAMARE SAATH JUDEIN:\n${social}\n` : ''}
     const langNote = lang === 'urdu' ? 'in Urdu/Roman Urdu' : lang === 'mixed' ? 'in a mix of English and Roman Urdu' : 'in English';
 
     try {
-      // Use Pollinations AI for real AI-generated SEO content
+      // Use server-side AI endpoint (/api/ai/generate) for real AI-generated SEO content
       const prompt = `You are a YouTube SEO expert. Generate a complete YouTube SEO pack for a video about: "${topic}"
 Niche: ${niche}, Language: ${langNote}, Channel: ${channel || 'General'}, Year: ${year}
 Key points to cover: ${bullets.join(', ')}
@@ -1489,21 +1489,19 @@ Return ONLY valid JSON (no markdown, no code fences):
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8", "tag9", "tag10", "tag11", "tag12", "tag13", "tag14", "tag15", "tag16", "tag17", "tag18", "tag19", "tag20"]
 }`;
 
-      const res = await fetch('https://text.pollinations.ai/', {
+      const res = await fetch('/api/ai/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'openai',
-          messages: [
-            { role: 'system', content: 'You are a YouTube SEO expert. Always respond with valid JSON only.' },
-            { role: 'user', content: prompt }
-          ],
-          seed: Math.floor(Math.random() * 9999)
+          prompt,
+          systemInstruction: 'You are a YouTube SEO expert. Always respond with valid JSON only.',
+          json: true
         })
       });
 
-      if (!res.ok) throw new Error('AI service error');
-      const text = await res.text();
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || 'AI service error');
+      const text = String(payload.text || '');
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       const data = JSON.parse(jsonMatch?.[0] || '{}');
 

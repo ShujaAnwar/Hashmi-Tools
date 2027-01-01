@@ -481,7 +481,7 @@
 <div class="cv-modal-overlay" id="apiModal">
   <div class="cv-modal">
     <h2>🤖 AI Features — Free &amp; No Key Needed</h2>
-    <p>AI suggestions (improve bullets, suggest skills, score ATS) use <strong>Pollinations AI</strong> — completely free with no API key or account required.</p>
+    <p>AI suggestions (improve bullets, suggest skills, score ATS) run securely through our server-side AI service — completely free with no account or personal API key required.</p>
     <div class="cv-modal-btns">
       <button class="cv-modal-save" onclick="closeModal()">Got it, let's go!</button>
     </div>
@@ -1246,7 +1246,7 @@ async function runAtsScore() {
   const area = document.getElementById('atsResultArea');
   area.innerHTML = `<div class="cv-ats-card" style="text-align:center;padding:40px;"><div style="font-size:2rem;margin-bottom:12px;">⏳</div><div>Analyzing your resume with AI...</div></div>`;
 
-  const apiKey = true; // Pollinations AI — always available, no key needed
+  const apiKey = true; // Server-side AI endpoint (/api/ai/generate)
   let score, strengths=[], warnings=[], critical=[], missing=[], weakBullets=[];
 
   if (!apiKey) {
@@ -1269,16 +1269,22 @@ async function runAtsScore() {
     if (data.skills.length >= 5) strengths.push(`${data.skills.length} skills listed`);
     warnings = data.skills.length < 5 ? [{issue:'Few skills listed',fix:'Add 8-12 relevant technical and soft skills'}] : [];
     if (hasNumbers === 0) warnings.push({issue:'Bullet points lack quantifiable results',fix:'Add numbers: "Improved performance by 40%", "Managed team of 8 people"'});
-    missing = data.jobtitle ? [`${data.jobtitle} keywords (run with Claude API for specific suggestions)`] : [];
+    missing = data.jobtitle ? [`${data.jobtitle} keywords (enable Gemini AI analysis for specific suggestions)`] : [];
   } else {
     try {
       const prompt = `You are an ATS resume expert. Analyze this resume for ATS compatibility.\nTarget job: "${data.jobtitle}"\nResume: ${JSON.stringify(data,null,1).slice(0,3000)}\n\nReturn ONLY valid JSON:\n{"ats_score":75,"strengths":["..."],"warnings":[{"issue":"...","fix":"..."}],"critical_issues":[{"issue":"...","fix":"..."}],"missing_keywords":["..."],"weak_bullets":[{"original":"...","improved":"..."}]}`;
-      const res = await fetch('https://text.pollinations.ai/', {
+      const res = await fetch('/api/ai/generate', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({model:'openai',messages:[{role:'system',content:'ATS resume expert. JSON only.'},{role:'user',content:prompt}],seed:42})
+        body: JSON.stringify({
+          prompt,
+          systemInstruction:'ATS resume expert. Respond with valid JSON only.',
+          json: true
+        })
       });
-      const text = await res.text();
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || `AI error: ${res.status}`);
+      const text = String(payload.text || '');
       const j = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] || '{}');
       score = j.ats_score || 72;
       strengths = j.strengths || [];
@@ -1289,7 +1295,7 @@ async function runAtsScore() {
     } catch(e) {
       score = 72;
       strengths = ['Resume structure detected'];
-      warnings = [{issue:'Could not complete AI analysis',fix:'Check your API key and internet connection'}];
+      warnings = [{issue:'Could not complete AI analysis',fix: e.message || 'Please check server AI configuration and internet connection'}];
     }
   }
 
@@ -1311,24 +1317,23 @@ async function runAtsScore() {
       ${critical.map(c=>`<div class="cv-ats-item"><span class="cv-ats-icon">❌</span><div class="cv-ats-item-body"><strong>${escHtml(c.issue||c)}</strong><p>${escHtml(c.fix||'')}</p></div></div>`).join('')}
       ${missing.length ? `<div class="cv-ats-item"><span class="cv-ats-icon">🔑</span><div class="cv-ats-item-body"><strong>Suggested Keywords for "${escHtml(data.jobtitle)}"</strong><p>${missing.map(k=>`<code style="background:var(--bg-secondary);padding:1px 5px;border-radius:4px;font-size:.78em;">${escHtml(k)}</code>`).join(' ')}</p></div></div>` : ''}
       ${weakBullets.length ? `<div class="cv-ats-item"><span class="cv-ats-icon">💡</span><div class="cv-ats-item-body"><strong>Bullet Improvements</strong>${weakBullets.map(b=>`<p><del>${escHtml(b.original)}</del><br/>→ <strong>${escHtml(b.improved)}</strong></p>`).join('')}</div></div>` : ''}
-      ${!apiKey ? `<div style="margin-top:12px;padding:12px;background:rgba(37,99,235,.06);border-radius:8px;font-size:.8rem;color:var(--text-muted);">💡 Add your Claude API key for a detailed AI analysis with job-specific keyword suggestions.</div>` : ''}
     </div>`;
 }
 
-// ── AI helpers ─────────────────────────────────────────────────────────────
+// ── AI helpers (server-side Gemini via /api/ai/generate) ───────────────────
 async function callClaude(prompt) {
-  // Pollinations AI — free, no API key needed
-  const res = await fetch('https://text.pollinations.ai/', {
+  const res = await fetch('/api/ai/generate', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body: JSON.stringify({
-      model:'openai',
-      messages:[{role:'system',content:'You are a professional resume writer and career expert. Respond concisely.'},{role:'user',content:prompt}],
-      seed: Math.floor(Math.random()*9999)
+      prompt,
+      systemInstruction:'You are a professional resume writer and career expert. Respond concisely.',
+      json: false
     })
   });
-  if (!res.ok) throw new Error(`AI error: ${res.status}`);
-  return await res.text();
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(payload.error || `AI error: ${res.status}`);
+  return String(payload.text || '');
 }
 
 async function aiImproveSummary(btn) {
@@ -1470,7 +1475,7 @@ function loadDraft() {
 // ── API key modal ──────────────────────────────────────────────────────────
 function openModal() { document.getElementById('apiModal').classList.add('open'); }
 function closeModal() { document.getElementById('apiModal').classList.remove('open'); }
-function saveApiKey() { closeModal(); } // No longer needed — using free Pollinations AI
+function saveApiKey() { closeModal(); } // No longer needed — uses server-side AI endpoint
 function _unused_saveApiKey_backup() {
 }
 

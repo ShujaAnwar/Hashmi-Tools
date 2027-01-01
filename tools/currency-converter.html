@@ -537,27 +537,87 @@
     DKK:'🇩🇰 Danish Krone',
   };
 
-  // ── Fetch live rates from ExchangeRate-API (free, no key) ─────────────
+  // ── Fetch live rates: localStorage cache -> open.er-api.com -> fawazahmed0 CDN -> /api/rates ──
   async function fetchLiveRates() {
     const rateStatusEl = document.getElementById('rateStatus');
+    const CACHE_KEY = 'ht_fx_rates_v1';
+    const ONE_HOUR = 60 * 60 * 1000;
+
+    // Show last-known cached rates immediately
     try {
-      const res = await fetch('https://open.er-api.com/v6/latest/USD');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (data.result !== 'success') throw new Error('API error');
-      // Merge fetched rates with our known currencies
+      const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (saved && saved.rates) {
+        Object.keys(CURRENCY_NAMES).forEach(code => {
+          if (saved.rates[code]) RATES[code] = saved.rates[code];
+        });
+        convertCurrency();
+        buildPKRTable();
+        if (saved.savedAt && Date.now() - saved.savedAt < ONE_HOUR) {
+          ratesLoaded = true;
+          ratesUpdateTime = saved.label || '';
+          if (rateStatusEl) rateStatusEl.innerHTML = `<span style="color:#22c55e;">● Live rates (cached)</span> <span style="color:#888;font-size:.75rem;">${ratesUpdateTime}</span>`;
+          return;
+        }
+      }
+    } catch (_) {}
+
+    const applyRates = (ratesObj, label, sourceName) => {
       Object.keys(CURRENCY_NAMES).forEach(code => {
-        if (data.rates[code]) RATES[code] = data.rates[code];
+        if (ratesObj[code]) RATES[code] = ratesObj[code];
       });
       ratesLoaded = true;
-      const upd = data.time_last_update_utc || '';
-      ratesUpdateTime = upd ? 'Updated: ' + new Date(upd).toLocaleDateString('en-PK', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
-      if (rateStatusEl) rateStatusEl.innerHTML = `<span style="color:#22c55e;">● Live rates</span> <span style="color:#888;font-size:.75rem;">${ratesUpdateTime}</span>`;
+      ratesUpdateTime = label || '';
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ rates: ratesObj, label: ratesUpdateTime, savedAt: Date.now() }));
+      } catch (_) {}
+      if (rateStatusEl) rateStatusEl.innerHTML = `<span style="color:#22c55e;">● Live rates</span> <span style="color:#888;font-size:.75rem;">${ratesUpdateTime} (${sourceName})</span>`;
       convertCurrency();
       buildPKRTable();
-    } catch(e) {
-      if (rateStatusEl) rateStatusEl.innerHTML = `<span style="color:#f59e0b;">● Offline rates (fallback)</span>`;
-    }
+    };
+
+    // Tier 1: open.er-api.com
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(6000) });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.result === 'success' && data.rates) {
+          const upd = data.time_last_update_utc ? 'Updated: ' + new Date(data.time_last_update_utc).toLocaleDateString('en-PK', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+          applyRates(data.rates, upd, 'ExchangeRate-API');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Tier 2: fawazahmed0 open CDN currency API (keyless, fast CDN)
+    try {
+      const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', { signal: AbortSignal.timeout(6000) });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.usd) {
+          const normalized = {};
+          Object.keys(CURRENCY_NAMES).forEach(code => {
+            const v = data.usd[code.toLowerCase()];
+            if (v) normalized[code] = v;
+          });
+          applyRates(normalized, data.date ? 'Updated: ' + data.date : '', 'Currency CDN');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Tier 3: Backend /api/rates cache route
+    try {
+      const res = await fetch('/api/rates', { signal: AbortSignal.timeout(6000) });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.rates) {
+          applyRates(data.rates, data.updatedAt ? 'Updated: ' + String(data.updatedAt).slice(0, 10) : '', data.source || 'API');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    if (rateStatusEl) rateStatusEl.innerHTML = `<span style="color:#f59e0b;">● Offline rates (fallback)</span>`;
   }
 
   function initSelects() {

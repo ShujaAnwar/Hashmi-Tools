@@ -600,16 +600,77 @@
     const mm = String(today.getMonth()+1).padStart(2,'0');
     const yyyy = today.getFullYear();
 
-    // Aladhan API: timingsByCity  or  timings (by lat/lng)
+    // Aladhan API: timings by lat/lng with localStorage daily cache + /api/prayer-times (adhan offline math) fallback
+    const cacheKey = `ht_pt_${country}_${cityName}_${method}_${school}_${yyyy}-${mm}-${dd}`;
+    const lastKey = `ht_pt_last_${country}_${cityName}_${method}_${school}`;
     const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lng}&method=${method}&school=${school}`;
 
+    // Instant render from today's cache if present
     try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.code !== 200) throw new Error(data.status || 'API error');
-      renderPrayerTimes(data.data.timings, cityName, country, today, data.data.meta?.timezone);
-      calcQibla(lat, lng);
+      const cachedRaw = localStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        const c = JSON.parse(cachedRaw);
+        if (c && c.timings) {
+          renderPrayerTimes(c.timings, cityName, country, today, c.timezone);
+          calcQibla(lat, lng);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      let timings = null, tz = null;
+      // Tier 1: Direct Aladhan API (free, keyless)
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(6500) });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.code === 200 && data.data && data.data.timings) {
+            timings = data.data.timings;
+            tz = data.data.meta?.timezone || null;
+          }
+        }
+      } catch (_) {}
+
+      // Tier 2: Backend /api/prayer-times (uses Aladhan + offline adhan npm math fallback)
+      if (!timings) {
+        try {
+          const apiRes = await fetch(`/api/prayer-times?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&method=${encodeURIComponent(method)}&school=${encodeURIComponent(school)}`, { signal: AbortSignal.timeout(6500) });
+          if (apiRes.ok) {
+            const apiData = await apiRes.json();
+            if (apiData && apiData.timings) {
+              timings = apiData.timings;
+              tz = apiData.timezone || null;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (timings) {
+        try {
+          const entry = JSON.stringify({ timings, timezone: tz, savedAt: Date.now() });
+          localStorage.setItem(cacheKey, entry);
+          localStorage.setItem(lastKey, entry);
+        } catch (_) {}
+        renderPrayerTimes(timings, cityName, country, today, tz);
+        calcQibla(lat, lng);
+        return;
+      }
+
+      // Tier 3: Last-known cached city prayer times
+      const lastRaw = localStorage.getItem(lastKey);
+      if (lastRaw) {
+        const last = JSON.parse(lastRaw);
+        if (last && last.timings) {
+          renderPrayerTimes(last.timings, cityName, country, today, last.timezone);
+          calcQibla(lat, lng);
+          const dateEl = document.getElementById('prayerDate');
+          if (dateEl) dateEl.textContent += ' · Saved offline copy';
+          return;
+        }
+      }
+
+      throw new Error('Prayer time services unreachable and no offline copy saved yet.');
     } catch(err) {
       document.getElementById('prayerCards').innerHTML = `
         <div style="text-align:center;padding:24px;color:var(--accent-red,#ef4444);">

@@ -38,6 +38,7 @@ const { registerPseoRoutes }                                 = require('./pseoRo
 const { registerEmbedRoutes }                                = require('./embedRoutes');
 const { generateSitemapXml }                                 = require('./sitemapGenerator');
 const { submitIndexNow }                                     = require('./indexnow');
+const { registerReliabilityRoutes }                          = require('./reliabilityRoutes');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -460,6 +461,9 @@ app.get('/api/download-all/:jobId', async (req, res) => {
   await archive.finalize();
 });
 
+// ─── Reliability, Keyless API Fallback & Server-Side Gemini Routes ───────────
+registerReliabilityRoutes(app);
+
 // ─── Unknown API route handler ───────────────────────────────────────────────
 app.use('/api/*', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
@@ -572,7 +576,8 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🎬 HashmiTools AI Shorts Maker Backend`);
   console.log(`   Running on http://0.0.0.0:${PORT}`);
   console.log(`   Max upload size: ${process.env.MAX_FILE_SIZE_MB || 500}MB`);
-  console.log(`   Claude API: ${process.env.ANTHROPIC_API_KEY ? '✅ configured' : '⚠️  not set (using fallback metadata)'}`);
+  console.log(`   Gemini API: ${process.env.GEMINI_API_KEY ? '✅ configured' : '⚠️  not set (AI routes return 503 until set)'}`);
+  console.log(`   Claude API: ${process.env.ANTHROPIC_API_KEY ? '✅ configured' : '⚠️  not set (fallback metadata)'}`);
   console.log(`   YouTube API: ${process.env.YOUTUBE_API_KEY ? '✅ configured' : '⚠️  not set (title fetch disabled)'}`);
   console.log(`   Allowed origins: ${allowedOrigins.join(', ')}\n`);
 });

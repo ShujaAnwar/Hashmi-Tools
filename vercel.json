@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/(.*)",
@@ -6,6 +10,17 @@
         {
           "type": "host",
           "value": "hashmitools.vercel.app"
+        }
+      ],
+      "destination": "https://www.hashmitools.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "hashmitools.com"
         }
       ],
       "destination": "https://www.hashmitools.com/$1",
@@ -107,6 +122,19 @@
     },
     {
       "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=UTF-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
       "headers": [
         {
           "key": "Content-Type",

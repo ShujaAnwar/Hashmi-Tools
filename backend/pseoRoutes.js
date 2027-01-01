@@ -315,6 +315,19 @@ function replaceMetaAndSchema(html, opts) {
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: `How to Use ${appName}`,
+      description,
+      url: canonicalUrl,
+      totalTime: 'PT1M',
+      step: [
+        { '@type': 'HowToStep', position: 1, name: 'Open tool', text: `Load ${appName} with pre-configured defaults.` },
+        { '@type': 'HowToStep', position: 2, name: 'Enter details', text: 'Enter your values or select your files directly on screen.' },
+        { '@type': 'HowToStep', position: 3, name: 'Review result', text: 'Get your instant calculation or processed output.' },
+      ],
+    },
   ];
 
   out = out.replace('</head>', `  <script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n  </script>\n</head>`);
@@ -341,6 +354,35 @@ function buildPseoGeoSection({ heading, intro, infoItems, faqs, related, related
       <h2 style="font-size:1.35rem;font-weight:700;margin:0 0 0.6rem;color:var(--text-primary,#1e293b);">${escHtml(heading)}</h2>
       <p style="margin:0 0 1rem;color:var(--text-secondary,#475569);">${escHtml(intro)}</p>
       ${infoHtml}
+      <div class="ht-comparison-wrap" style="margin:1.25rem 0;overflow-x:auto;">
+        <h2 style="font-size:1.2rem;font-weight:700;margin:0 0 0.5rem;color:var(--text-primary,#1e293b);">HashmiTools vs. Traditional Online Tools</h2>
+        <table class="ht-comparison-table" style="width:100%;border-collapse:collapse;font-size:0.88rem;border:1px solid var(--border-color,rgba(148,163,184,0.3));">
+          <thead>
+            <tr style="background:rgba(99,102,241,0.12);">
+              <th style="padding:8px 12px;text-align:left;border:1px solid var(--border-color,rgba(148,163,184,0.28));">Feature</th>
+              <th style="padding:8px 12px;text-align:left;border:1px solid var(--border-color,rgba(148,163,184,0.28));">HashmiTools</th>
+              <th style="padding:8px 12px;text-align:left;border:1px solid var(--border-color,rgba(148,163,184,0.28));">Typical Sites</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));font-weight:600;">Price &amp; Signup</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));color:#10b981;font-weight:600;">100% Free, No Account</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));">Paywalls / Login Required</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));font-weight:600;">Privacy</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));color:#10b981;font-weight:600;">Browser-Based, No Storage</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));">Server Uploads</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));font-weight:600;">Watermarks &amp; Speed</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));color:#10b981;font-weight:600;">None · Instant Results</td>
+              <td style="padding:8px 12px;border:1px solid var(--border-color,rgba(148,163,184,0.22));">Watermarks &amp; Queues</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <h2 style="font-size:1.2rem;font-weight:700;margin:1.25rem 0 0.6rem;color:var(--text-primary,#1e293b);">Frequently Asked Questions</h2>
       <div>${faqHtml}</div>
       <h2 style="font-size:1.2rem;font-weight:700;margin:1.5rem 0 0.7rem;color:var(--text-primary,#1e293b);">${escHtml(relatedHeading)}</h2>

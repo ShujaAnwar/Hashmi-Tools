@@ -536,7 +536,7 @@ app.use(express.static(SITE_ROOT, {
   setHeaders: (res, filePath) => {
     const ext = path.extname(filePath).toLowerCase();
     const base = path.basename(filePath).toLowerCase();
-    if (base === 'llms.txt' || base === 'ads.txt' || base === 'robots.txt') {
+    if (base === 'llms.txt' || base === 'llms-full.txt' || base === 'ads.txt' || base === 'robots.txt') {
       res.setHeader('Content-Type', 'text/plain; charset=UTF-8');
       res.setHeader('Cache-Control', 'public, max-age=86400');
     } else if (base === 'sitemap.xml' || base === 'sitemap-images.xml' || base === 'rss.xml') {

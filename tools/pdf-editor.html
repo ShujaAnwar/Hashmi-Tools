@@ -8,8 +8,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../favicon.png" />
   <script>
     (function(){
-      var t=localStorage.getItem('ht-theme')||'light';
-      var m=localStorage.getItem('ht-mode')||'light';
+      var t='light';
+      var m='light';
       document.documentElement.setAttribute('data-theme',t);
       document.documentElement.setAttribute('data-mode',m);
     })();
@@ -69,18 +69,7 @@
   --r: 8px;
   --r-sm: 4px;
 }
-[data-theme="dark"] {
-  --bg: #1a1a2e;
-  --surface: #16213e;
-  --toolbar-bg: #0f3460;
-  --panel-bg: #16213e;
-  --border: #2d3748;
-  --text: #e2e8f0;
-  --text-2: #a0aec0;
-  --text-3: #718096;
-  --accent-light: #2d2b4e;
-  --canvas-bg: #2d3748;
-}
+[data-theme="dark"] { --bg: #F8FAFC; --surface: #FFFFFF; --toolbar-bg: #FFFFFF; --panel-bg: #FFFFFF; --border: #E2E8F0; --text: #0F172A; --text-2: #334155; --text-3: #475569; --accent-light: #EFF6FF; --canvas-bg: #E2E8F0; }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-family:'Inter',sans-serif;font-size:14px;background:var(--bg);color:var(--text);overflow:hidden}
 button{font-family:'Inter',sans-serif;cursor:pointer;border:none;background:none;outline:none}
@@ -675,7 +664,6 @@ a{color:var(--accent);text-decoration:none}
   <button class="hdr-btn" id="mobilePropsBtn" style="display:none" onclick="togglePanel('right')" aria-label="Action"><i class="fas fa-sliders-h"></i></button>
   <div class="hdr-space"></div>
   <button class="hdr-btn" id="openBtn"><i class="fas fa-folder-open"></i> Open PDF</button>
-  <button class="hdr-btn" id="darkBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
   <button class="hdr-btn" id="helpBtn" title="Keyboard Shortcuts"><i class="fas fa-question-circle"></i></button>
   <button class="hdr-btn accent" id="saveBtn" disabled><i class="fas fa-download"></i> Save PDF</button>
 </header>
@@ -977,9 +965,8 @@ let skipHistorySave = false;
 // THEME
 // ──────────────────────────────────────────
 (function(){
-  const t = localStorage.getItem('hashmi-theme') || 'light';
-  document.documentElement.setAttribute('data-theme', t);
-  updateThemeIcon(t);
+  document.documentElement.setAttribute('data-theme', 'light');
+  localStorage.setItem('hashmi-theme', 'light');
 })();
 
 function updateThemeIcon(t){
@@ -987,13 +974,8 @@ function updateThemeIcon(t){
   if(btn) btn.innerHTML = t==='dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
 }
 
-document.getElementById('darkBtn').onclick = ()=>{
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur==='dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('hashmi-theme', next);
-  updateThemeIcon(next);
-};
+const _darkBtn = document.getElementById('darkBtn');
+if(_darkBtn){ _darkBtn.onclick = ()=>{ document.documentElement.setAttribute('data-theme','light'); }; }
 
 // ──────────────────────────────────────────
 // FABRIC CANVAS INIT
